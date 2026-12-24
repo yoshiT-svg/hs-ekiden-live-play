@@ -33,6 +33,7 @@ h1{font-size:14px;font-weight:600;margin:0}
 .src b{color:#fff;font-weight:600}
 .note{display:none;font-size:13px;font-weight:600;padding:7px 0}
 .note.sample{display:block;background:#fff;color:#15221d}.note.stale{display:block;background:var(--gold);color:#241a00}
+.note.info{display:block;background:#e9f2ec;color:#15221d}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr)}
 .tabs button{min-height:44px;text-align:center;font-size:14px;font-weight:600;color:var(--pine-soft);border-bottom:4px solid transparent}
 .tabs [aria-selected=true]{color:#fff;border-color:var(--gold)}
@@ -169,12 +170,16 @@ function header(){
  $('now').textContent=n===0?'レース前':n===totLegs()?'全区間終了':n+'区終了時点';
  $('upd').textContent=(c?c.d+' '+c.t+' 更新'+(S.mode==='sample'||m.sample_note||!age(c)?'':'（'+age(c)+'）'):'更新時刻なし')+(S.lastOk?'・'+hm(S.lastOk)+'確認':'');
  $('src').innerHTML='<b>実況</b>　<a href="https://x.com/kobenohashiriya" target="_blank" rel="noopener" style="color:var(--gold)">神戸の走り屋 @kobenohashiriya</a><br>'+esc(m.source_note||'速報値')+'・独自モデルによる予想';
- var note=$('note'),t='',cl='';
+ var note=$('note'),t='',cl='',info='';
  if(S.mode==='stale'){cl='stale';t='更新が止まっています（'+(m.sample_note?'サンプル、':'')+(c?c.d+' '+c.t+'の':'直前の')+'データ）'}
  else if(S.mode==='sample'||m.sample_note){cl='sample';t=m.sample_note||'サンプルデータ表示中（タイムは架空です）'}
  if(!t&&S.dataIssue){cl='stale';t='新しいデータを確認中です（表示は直前の正常なデータです）'}
- if(!t&&m.notice){t=String(m.notice)}
- note.className='note '+cl;if($('noteText').textContent!==t)$('noteText').textContent=t;
+ if(m.notice)info=String(m.notice);
+ var nkey=t+'\n'+info+'\n'+cl;
+ if(S.noteKey!==nkey){S.noteKey=nkey;var nt=$('noteText');
+  if(t&&info){note.className='note '+cl;nt.innerHTML='<div>'+esc(t)+'</div><div>'+esc(info)+'</div>'}
+  else if(info){note.className='note info';nt.textContent=info}
+  else{note.className='note '+cl;nt.textContent=t}}
  $('t-projection').textContent=n===totLegs()?'最終結果':'予想最終順位';
  course();
 }
@@ -678,10 +683,13 @@ function validData(d){
  var n=m.legs_done,tl=m.total_legs||10;if(n<0||n>tl)return false;
  for(var k=1;k<=n;k++){var L=d.legs[k-1];if(!L||L.leg_num!==k||!Array.isArray(L.results)||!L.results.length)return false}
  if(n>0&&d.standings&&d.standings.length){var f=null;for(var i=0;i<d.standings.length;i++){if(d.standings[i].last_leg){f=d.standings[i];break}}if(f&&f.last_leg.leg_num!==n)return false}
+ if(n>0&&(!d.standings||!d.standings.length))return false;
+ for(var k2=1;k2<=n;k2++){var rs=d.legs[k2-1].results,okc=0;for(var j=0;j<rs.length;j++){if(rs[j].status==='PRED')return false;if(rs[j].status==='OK')okc++}if(okc<15)return false}
  return true}
 function use(d,raw,mode){
- if(S.data&&S.data.meta&&d.meta&&(S.mode==='live'||S.mode==='stale')){var o=Date.parse(S.data.meta.generated_at),nw=Date.parse(d.meta.generated_at);if(!isNaN(o)&&!isNaN(nw)&&nw<o)return 'rejected'}
+ if(S.data&&S.data.meta&&d.meta&&(S.mode==='live'||S.mode==='stale')){var o=Date.parse(S.data.meta.generated_at),nw=Date.parse(d.meta.generated_at);if(!isNaN(o)&&!isNaN(nw)&&nw<o)return 'old'}
  if(!validData(d))return 'rejected';
+ if(S.data&&S.data.meta&&typeof S.data.meta.legs_done==='number'&&typeof d.meta.legs_done==='number'&&d.meta.legs_done<S.data.meta.legs_done&&(mode==='live'||mode==='stale'))return 'rejected';
  var swap=S.mode==='sample'&&mode!=='sample';if(swap){S.tab=null;S.leg=null;S.follow=true}
  var ch=raw!==S.raw||swap;var old={data:S.data,raw:S.raw,mode:S.mode};
  S.data=d;S.raw=raw;S.mode=mode;
@@ -694,20 +702,28 @@ function showNoData(){
  var note=$('note');note.className='note stale';$('noteText').textContent='データを取得できませんでした。自動で再試行します。';
  $('panel').innerHTML='<p class="empty">データを取得できませんでした。通信状態を確認しながら、自動で再試行します。</p>';
  $('share').innerHTML='';$('foot').innerHTML=''}
+function trySaved(){
+ var c=null;try{c=localStorage.getItem(KEY)}catch(e){}
+ if(!c)return false;
+ try{var cd=parse(c);if((cd.meta&&cd.meta.replay)||cd.meta.sample_note)return false;var r=use(cd,c,'stale');return r==='changed'||r==='same'}catch(e){return false}}
+function showChecking(){
+ $('title').textContent='全国高校駅伝 実況ライブ';$('now').textContent='データ確認中';$('upd').textContent='';
+ var note=$('note');note.className='note stale';$('noteText').textContent='データを確認中です。自動で再試行します。';
+ $('panel').innerHTML='<p class="empty">データを確認中です。自動で再試行します。</p>';
+ $('share').innerHTML='';$('foot').innerHTML=''}
 function load(manual){
+ if(S.data&&S.data.meta&&S.data.meta.replay)return;
  if(S.busy)return;S.busy=true;if(manual){clearTimeout(btnTimer);$('reload').textContent='確認中…'}
  var ac=new AbortController(),to=setTimeout(function(){ac.abort()},TIMEOUT);
  fetch(URL_+'?t='+Date.now(),{cache:'no-store',signal:ac.signal}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(t){
   var d=parse(t);var res=use(d,t,'live');
-  if(res!=='rejected'){S.lastOk=Date.now();S.failN=0;S.dataIssue=false;if(!(d.meta&&d.meta.replay)&&!d.meta.sample_note)try{localStorage.setItem(KEY,t)}catch(e){}}
-  else{S.dataIssue=true;if(S.data)header()}
+  if(res==='changed'||res==='same'){S.lastOk=Date.now();S.failN=0;S.dataIssue=false;if(!(d.meta&&d.meta.replay)&&!d.meta.sample_note)try{localStorage.setItem(KEY,t)}catch(e){}}
+  else if(res==='rejected'){S.dataIssue=true;if(S.data)header();else if(!trySaved())showChecking()}
   if(manual)say(res==='changed'?'更新しました':res==='rejected'?'確認中です':'変更なし');
  }).catch(function(){
   S.failN++;
   if(!S.data){
-   var c=null;try{c=localStorage.getItem(KEY)}catch(e){}
-   var ok=false;try{if(c){var cd=parse(c);if(!(cd.meta&&cd.meta.replay)&&!cd.meta.sample_note){use(cd,c,'stale');ok=true}}}catch(e){}
-   if(!ok)showNoData();
+   if(!trySaved())showNoData();
   }else if(S.mode!=='sample'){S.mode='stale';header()}
   if(manual)say('取得できません');
   if(S.failN===1)setTimeout(function(){load(false)},5000);
@@ -753,12 +769,17 @@ document.querySelectorAll('[data-race]').forEach(function(b){b.addEventListener(
  rpStop();S.tab=null;S.leg=null;S.follow=true;S.rview=null;S.ropen=null;rpLoad(0);
 })});
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('#legShareBtn'):null;if(!b||!S.legPost)return;
- var m=S.data.meta;var txt='【'+raceName()+' '+S.legPost.leg+'区まとめ】\n'+S.legPost.lines.join('\n')+'\n（'+(m.updated_at||'')+'更新・速報値）\n#全国高校駅伝';
+ var m=S.data.meta;var lines=S.legPost.lines.slice();
+ function xlen(s){var n2=0;for(var i2=0;i2<s.length;i2++)n2+=s.charCodeAt(i2)>127?2:1;return n2}
+ function totalLen(){return xlen('【'+raceName()+' '+S.legPost.leg+'区まとめ】\n'+lines.join('\n')+'\n（'+(m.updated_at||'')+'更新・速報値）\n#全国高校駅伝')+23}
+ var prefs=['順位を上げた','予想より速かった','区間賞'];
+ for(var pi=0;pi<prefs.length&&totalLen()>280;pi++){for(var li2=0;li2<lines.length;li2++){if(lines[li2].indexOf(prefs[pi])===0&&lines[li2].indexOf('、')>=0){lines[li2]=lines[li2].split('、')[0];break}}}
+ var txt='【'+raceName()+' '+S.legPost.leg+'区まとめ】\n'+lines.join('\n')+'\n（'+(m.updated_at||'')+'更新・速報値）\n#全国高校駅伝';
  var u='https://yoshit-svg.github.io/hs-ekiden-live-play/?tab=legs&leg='+S.legPost.leg;
  window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(u),'_blank','noopener')});
 try{var QP=new URLSearchParams(location.search);
  if(['standings','projection','legs','roster'].indexOf(QP.get('tab'))>=0)S.tab=QP.get('tab');
- if(QP.get('tab')==='legs'&&/^\d+$/.test(QP.get('leg')||'')){S.leg=parseInt(QP.get('leg'),10);S.follow=false}
+ if(QP.get('tab')==='legs'&&/^\d+$/.test(QP.get('leg')||'')){var lg=parseInt(QP.get('leg'),10);if(lg>=1&&lg<=7){S.leg=lg;S.follow=false}}
  if(QP.get('tab')==='projection'&&QP.get('view')==='graph')S.pview='graph'}catch(e){}
 load(false);
 })();
