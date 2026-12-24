@@ -195,19 +195,25 @@ function edgeFor(c,c2){if(c2)return c2;return lum01(c)>0.55?'#5b6a63':'rgba(0,0,
 function chipRect(x,y,w,h,c,c2){var e=edgeFor(c,c2);
  if(c2)return '<path d="M'+x+' '+y+' h'+w+' v'+h+' z" fill="'+c+'"/><path d="M'+x+' '+y+' v'+h+' h'+w+' z" fill="'+c2+'"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="none" stroke="'+e+'" stroke-width="1.4"/>';
  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+c+'" stroke="'+e+'" stroke-width="1.4"/>'}
+function baseMap(){var b=S.data&&S.data.baseline;if(!b||!b.length)return null;var m={};b.forEach(function(r){m[r.team_id]=r});return m}
+function isFin(){return done()>=totLegs()}
 function svgA(W,P,pos){
  var cp=chartPos(),a=cp.a;if(!a.length)return '';
  var LB=238,RB=30,top=44,rh=37,H=top+a.length*rh+34;
  var lo=Math.min.apply(null,a.map(function(t){return pos[t.team_id].p10})),hi=Math.max.apply(null,a.map(function(t){return pos[t.team_id].p90}));
+ var BM=isFin()?baseMap():null;
+ if(BM){a.forEach(function(t){var b=BM[t.team_id];if(b){lo=Math.min(lo,b.p10_sec);hi=Math.max(hi,b.p90_sec)}})}
  var pad=(hi-lo)*0.04+30;lo-=pad;hi+=pad;
  function X(v){return LB+(v-lo)/(hi-lo)*(W-LB-RB)}
  var steps=[120,240,300,600,900,1800],step=1800;for(var si=0;si<steps.length;si++){if((steps[si]/(hi-lo))*(W-LB-RB)>=105){step=steps[si];break}}
  var g='';for(var tv=Math.ceil(lo/step)*step;tv<hi;tv+=step){g+='<line x1="'+X(tv)+'" y1="'+(top-14)+'" x2="'+X(tv)+'" y2="'+(top+a.length*rh+4)+'" stroke="'+P.line+'"/><text x="'+X(tv)+'" y="'+(H-8)+'" font-size="21" text-anchor="middle" fill="'+P.sub+'">'+tlab(tv)+'</text>'}
  var bars=a.map(function(t,i){var p=pos[t.team_id];var y=top+(p.row!=null?p.row:i)*rh+rh/2,c=t.color||'#2f6b5b';
+  var b=BM?BM[t.team_id]:null,ov='';if(b){ov='<rect x="'+X(b.p10_sec)+'" y="'+(y-6)+'" width="'+Math.max(3,X(b.p90_sec)-X(b.p10_sec))+'" height="12" rx="6" fill="'+c+'" opacity="0.16" stroke="'+edgeFor(c,t.color2)+'" stroke-width="1.2" stroke-dasharray="4 3"/>'
+   +'<circle cx="'+X(b.expected_total_sec)+'" cy="'+y+'" r="6" fill="'+P.sheet+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2.5"/>'}
   return '<text x="10" y="'+(y+8)+'" font-size="24" font-weight="700" fill="'+P.ink+'">'+t.rank+'</text>'
   +chipRect(52,y-11,12,22,c,t.color2)
   +'<text x="74" y="'+(y+8)+'" font-size="23" fill="'+P.ink+'">'+esc(t.team_name)+'</text>'
-  +'<rect x="'+X(p.p10)+'" y="'+(y-6)+'" width="'+Math.max(3,X(p.p90)-X(p.p10))+'" height="12" rx="6" fill="'+c+'" opacity="'+(lum01(c)>0.55?0.9:0.45)+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="1.5"/>'
+  +ov+'<rect x="'+X(p.p10)+'" y="'+(y-6)+'" width="'+Math.max(3,X(p.p90)-X(p.p10))+'" height="12" rx="6" fill="'+c+'" opacity="'+(lum01(c)>0.55?0.9:0.45)+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="1.5"/>'
   +'<circle cx="'+X(p.exp)+'" cy="'+y+'" r="7" fill="'+c+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2.5"/>'}).join('');
  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="予想タイムの範囲グラフ">'+g+bars+'<text x="'+(W-30)+'" y="30" font-size="26" font-weight="800" text-anchor="end" fill="'+P.ink+'">'+stageIn()+'</text></svg>';
 }
@@ -215,20 +221,22 @@ function svgB(W,P,pos){
  var cp=chartPos(),a=cp.a;if(!a.length)return '';
  var LB=238,RB=30,top=44,rh=37,H=top+a.length*rh+34;
  function X2(v){return LB+(v-1)/Math.max(1,(a.length-1))*(W-LB-RB)}
+ var BM=isFin()?baseMap():null;
  var g2='';[1,10,20,30,40,50,a.length].forEach(function(rv){g2+='<line x1="'+X2(rv)+'" y1="'+(top-14)+'" x2="'+X2(rv)+'" y2="'+(top+a.length*rh+4)+'" stroke="'+P.line+'"/><text x="'+X2(rv)+'" y="'+(H-8)+'" font-size="21" text-anchor="middle" fill="'+P.sub+'">'+rv+'位</text>'});
  g2+='<line x1="'+X2(8.5)+'" y1="'+(top-14)+'" x2="'+X2(10.5)+'" y2="'+(top+a.length*rh+4)+'" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 5"/>';
- var dots=a.map(function(t,i){var p=pos[t.team_id];var y=top+(p.row!=null?p.row:i)*rh+rh/2,c=t.color||'#2f6b5b',rx=Math.min(a.length,Math.max(1,p.rk));
+ var dots=a.map(function(t,i){var p=pos[t.team_id];var y=top+(p.row!=null?p.row:i)*rh+rh/2,c=t.color||'#2f6b5b',ov='',rx=Math.min(a.length,Math.max(1,p.rk));
+  var bb=BM?BM[t.team_id]:null;if(bb&&num(bb.exp_rank)){ov='<line x1="'+X2(bb.exp_rank)+'" y1="'+y+'" x2="'+X2(rx)+'" y2="'+y+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2" opacity="0.55"/><circle cx="'+X2(bb.exp_rank)+'" cy="'+y+'" r="6.5" fill="'+P.sheet+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2.5"/>'}
   return '<text x="10" y="'+(y+8)+'" font-size="24" font-weight="700" fill="'+P.ink+'">'+t.rank+'</text>'
   +chipRect(52,y-11,12,22,c,t.color2)
   +'<text x="74" y="'+(y+8)+'" font-size="23" fill="'+P.ink+'">'+esc(t.team_name)+'</text>'
-  +'<circle cx="'+X2(rx)+'" cy="'+y+'" r="8" fill="'+c+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2.5"/>'
+  +ov+'<circle cx="'+X2(rx)+'" cy="'+y+'" r="8" fill="'+c+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2.5"/>'
   +'<text x="'+(X2(rx)+14)+'" y="'+(y+7)+'" font-size="21" fill="'+P.sub+'">'+p.rk.toFixed(1)+'位</text>'}).join('');
  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="予測順位のグラフ">'+g2+dots+'<text x="'+(W-30)+'" y="30" font-size="26" font-weight="800" text-anchor="end" fill="'+P.ink+'">'+stageIn()+'</text></svg>';
 }
 function buildCharts(W,P,pos){
  if(!chartPos().a.length)return '<p class="empty">予想データがまだ届いていません。</p>';
- return '<h3>予想タイムと80%予測区間</h3><p class="lead">丸が予想タイム、帯が80%予測区間（p10〜p90）です。</p>'+svgA(W,P,pos)
- +'<h3>予測順位（期待値）</h3><p class="lead">丸の位置が予測順位の期待値です。赤い破線が入賞の境界（8位）です。</p>'+svgB(W,P,pos)
+ return '<h3>予想タイムと80%予測区間</h3><p class="lead">'+(isFin()&&baseMap()?'帯と白抜きの丸がレース前の予想、塗りの丸が実際のゴールタイムです。':'丸が予想タイム、帯が80%予測区間（p10〜p90）です。')+'</p>'+svgA(W,P,pos)
+ +'<h3>予測順位（期待値）</h3><p class="lead">'+(isFin()&&baseMap()?'白抜きの丸がレース前の予測順位、塗りの丸が実際の順位です。':'丸の位置が予測順位の期待値です。赤い破線が入賞の境界（8位）です。')+'</p>'+svgB(W,P,pos)
  ;
 }
 function projGraph(){
@@ -237,10 +245,13 @@ function projGraph(){
  var stageHtml='<p><span class="stagebig">'+stageTxt+'</span>'+(mm.updated_at?' <span class="small">'+esc(mm.updated_at)+' 更新</span>':'')+'</p>';
  if(!cp.a.length)return '<p class="empty">予想データがまだ届いていません。</p>';
  var P=pal();
+ var finG=isFin()&&baseMap();
+ var leadA=finG?'帯と白抜きの丸がレース前の予想、塗りの丸が実際のゴールタイムです。':'丸が予想タイム、帯が80%予測区間（p10〜p90）です。';
+ var leadB=finG?'白抜きの丸がレース前の予測順位、塗りの丸が実際の順位です。':'丸の位置が予測順位の期待値です。赤い破線が入賞の境界（8位）です。';
  var html=stageHtml+'<div class="chead"><span class="ctitle">予想タイムと80%予測区間</span></div>'
- +'<p class="lead">丸が予想タイム、帯が80%予測区間（p10〜p90）です。</p><div id="chartABox">'+svgA(1000,P,cp.pos)+'</div>'
+ +'<p class="lead">'+leadA+'</p><div id="chartABox">'+svgA(1000,P,cp.pos)+'</div>'
  +'<div class="chead"><span class="ctitle">予測順位（期待値）</span></div>'
- +'<p class="lead">丸の位置が予測順位の期待値です。赤い破線が入賞の境界（8位）です。</p><div id="chartBBox">'+svgB(1000,P,cp.pos)+'</div>'
+ +'<p class="lead">'+leadB+'</p><div id="chartBBox">'+svgB(1000,P,cp.pos)+'</div>'
  +'<p class="small">関東学生連合は順位の対象外のため、グラフに入れていません。</p>'
  +'<div class="gbtns"><button class="gbtn" id="shareGraphBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>グラフ画像を共有・投稿</button><span class="small" id="shareGraphMsg">画像を作って、SNS投稿や保存ができます。</span></div>';
  setTimeout(function(){var b=document.getElementById('shareGraphBtn');if(b)b.addEventListener('click',shareGraphImage)},0);
