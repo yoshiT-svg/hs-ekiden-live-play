@@ -29,7 +29,10 @@ h1{font-size:15px;font-weight:600;margin:0}
 .racetabs{display:flex;gap:8px;padding-top:8px}.racetabs button{flex:1;padding:9px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}.racetabs button[aria-pressed="true"]{background:var(--gold);color:#15221d;border-color:var(--gold)}
 .r1 h1{flex:1}
 .logo{width:36px;height:36px;border-radius:9px;flex:none;margin-right:8px}
-.banner{width:100%;height:58px;object-fit:cover;object-position:center 32%;border-radius:10px;display:block;margin:2px 0 4px}
+.bannerwrap{position:relative}
+.banner{width:100%;height:40px;object-fit:cover;border-radius:10px;display:block;margin:2px 0 4px}
+.bclose{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(9,32,54,.55);color:#fff;font-size:14px;line-height:1;cursor:pointer;padding:0}
+.bshow{margin:2px 0 4px;padding:2px 10px;font-size:11px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--muted);cursor:pointer}
 .beta{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:#B7791F;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:.06em}
 .src b{color:#fff;font-weight:600}
 .note{display:none;font-size:13px;font-weight:600;padding:7px 0}
@@ -89,7 +92,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 10px}dt{c
  <div class="wrap">
   <div class="r1"><img class="logo" src="logo.png" alt="全国高校駅伝アプリのロゴ"><h1 id="title">全国高校駅伝 実況ライブ<span class="beta">β版</span></h1><button class="reload" id="reload">更新する</button></div>
   <div class="r2"><div class="now" id="now"></div><div class="upd" id="upd"></div></div>
-  <img class="banner" src="banner.jpg" alt="五重塔と京都の町並み、川沿いを走る高校駅伝選手のイラスト">
+  <div class="bannerwrap" id="bannerWrap"><img class="banner" src="banner.jpg" alt="五重塔と京都の町並み、川沿いを走る高校駅伝選手のイラスト"><button class="bclose" id="bclose" type="button" aria-label="バナーを閉じる">×</button></div>
+  <button class="bshow" id="bshow" type="button" hidden>イラストを表示</button>
   <svg class="course" id="course" viewBox="0 0 1000 60" preserveAspectRatio="none" role="img"></svg>
   <div class="src" id="src"></div>
  </div>
@@ -587,5 +591,14 @@ document.querySelectorAll('[data-race]').forEach(function(b){b.addEventListener(
 load(false);
 })();
 </script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script><script>window.addEventListener('load',function(){if(location.hostname==='yoshit-svg.github.io'){var i=new Image();i.src='https://hits.sh/yoshit-svg.github.io/hs-ekiden-live-play.svg';}});</script></body>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script><script>window.addEventListener('load',function(){if(location.hostname==='yoshit-svg.github.io'){var i=new Image();i.src='https://hits.sh/yoshit-svg.github.io/hs-ekiden-live-play.svg';}});</script><script>
+(function(){var w=document.getElementById('bannerWrap'),b=document.getElementById('bshow'),key='hideBannerV1';
+function apply(h){if(w)w.style.display=h?'none':'';if(b)b.hidden=!h}
+try{apply(localStorage.getItem(key)==='1')}catch(e){}
+var c=document.getElementById('bclose');
+if(c)c.addEventListener('click',function(){try{localStorage.setItem(key,'1')}catch(e){}apply(true)});
+if(b)b.addEventListener('click',function(){try{localStorage.removeItem(key)}catch(e){}apply(false)});
+})();
+</script>
+</body>
 </html>
