@@ -209,7 +209,7 @@ function svgA(W,P,pos){
  var g='';for(var tv=Math.ceil(lo/step)*step;tv<hi;tv+=step){g+='<line x1="'+X(tv)+'" y1="'+(top-14)+'" x2="'+X(tv)+'" y2="'+(top+a.length*rh+4)+'" stroke="'+P.line+'"/><text x="'+X(tv)+'" y="'+(H-8)+'" font-size="21" text-anchor="middle" fill="'+P.sub+'">'+tlab(tv)+'</text>'}
  var bars=a.map(function(t,i){var p=pos[t.team_id];var y=top+(p.row!=null?p.row:i)*rh+rh/2,c=t.color||'#2f6b5b';
   var b=BM?BM[t.team_id]:null,ov='';if(b){ov='<rect x="'+X(b.p10_sec)+'" y="'+(y-6)+'" width="'+Math.max(3,X(b.p90_sec)-X(b.p10_sec))+'" height="12" rx="6" fill="'+c+'" opacity="0.16" stroke="'+edgeFor(c,t.color2)+'" stroke-width="1.2" stroke-dasharray="4 3"/>'
-   +'<circle cx="'+X(b.expected_total_sec)+'" cy="'+y+'" r="6" fill="'+P.sheet+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2.5" stroke-dasharray="3 2"/>'}
+   +'<line x1="'+X(b.expected_total_sec)+'" y1="'+y+'" x2="'+X(p.exp)+'" y2="'+y+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2" opacity="0.85"/><circle cx="'+X(b.expected_total_sec)+'" cy="'+y+'" r="7" fill="'+P.sheet+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2.5" stroke-dasharray="3 2"/>'}
   return '<text x="10" y="'+(y+8)+'" font-size="24" font-weight="700" fill="'+P.ink+'">'+t.rank+'</text>'
   +chipRect(52,y-11,12,22,c,t.color2)
   +'<text x="74" y="'+(y+8)+'" font-size="23" fill="'+P.ink+'">'+esc(t.team_name)+'</text>'
@@ -225,7 +225,7 @@ function svgB(W,P,pos){
  var g2='';[1,10,20,30,40,50,a.length].forEach(function(rv){g2+='<line x1="'+X2(rv)+'" y1="'+(top-14)+'" x2="'+X2(rv)+'" y2="'+(top+a.length*rh+4)+'" stroke="'+P.line+'"/><text x="'+X2(rv)+'" y="'+(H-8)+'" font-size="21" text-anchor="middle" fill="'+P.sub+'">'+rv+'位</text>'});
  g2+='<line x1="'+X2(8.5)+'" y1="'+(top-14)+'" x2="'+X2(10.5)+'" y2="'+(top+a.length*rh+4)+'" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 5"/>';
  var dots=a.map(function(t,i){var p=pos[t.team_id];var y=top+(p.row!=null?p.row:i)*rh+rh/2,c=t.color||'#2f6b5b',ov='',rx=Math.min(a.length,Math.max(1,p.rk));
-  var bb=BM?BM[t.team_id]:null;if(bb&&num(bb.exp_rank)){ov='<line x1="'+X2(bb.exp_rank)+'" y1="'+y+'" x2="'+X2(rx)+'" y2="'+y+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2" opacity="0.55"/><circle cx="'+X2(bb.exp_rank)+'" cy="'+y+'" r="6.5" fill="'+P.sheet+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2.5" stroke-dasharray="3 2"/>'}
+  var bb=BM?BM[t.team_id]:null;if(bb&&num(bb.exp_rank)){ov='<line x1="'+X2(bb.exp_rank)+'" y1="'+y+'" x2="'+X2(rx)+'" y2="'+y+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2" opacity="0.85"/><circle cx="'+X2(bb.exp_rank)+'" cy="'+y+'" r="7.5" fill="'+P.sheet+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2.5" stroke-dasharray="3 2"/>'}
   return '<text x="10" y="'+(y+8)+'" font-size="24" font-weight="700" fill="'+P.ink+'">'+t.rank+'</text>'
   +chipRect(52,y-11,12,22,c,t.color2)
   +'<text x="74" y="'+(y+8)+'" font-size="23" fill="'+P.ink+'">'+esc(t.team_name)+'</text>'
