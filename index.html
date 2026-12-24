@@ -86,7 +86,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 10px}dt{c
 <body>
 <header class="top">
  <div class="wrap">
-  <div class="r1"><img class="logo" src="logo.png" alt="全国高校駅伝アプリのロゴ"><h1 id="title">全国高校駅伝 実況ライブ<span class="beta">β版</span></h1><button class="reload" id="reload">更新する</button></div>
+  <div class="r1"><img class="logo" src="logo.png" alt="全国高校駅伝アプリのロゴ"><h1 id="title">全国高校駅伝 実況ライブ</h1><button class="reload" id="reload">更新する</button></div>
   <div class="r2"><div class="now" id="now"></div><div class="upd" id="upd"></div></div>
   <svg class="course" id="course" viewBox="0 0 1000 60" preserveAspectRatio="none" role="img"></svg>
   <div class="src" id="src"></div>
@@ -150,7 +150,7 @@ function course(){
 }
 function header(){
  var m=S.data.meta,n=done(),c=clock(m.generated_at);
- $('title').innerHTML=esc(m.title||'全国高校駅伝 実況ライブ')+'<span class="beta">β版</span>';
+ $('title').textContent=m.title||'全国高校駅伝 実況ライブ';
  $('now').textContent=n===0?'レース前':n===totLegs()?'全区間終了':n+'区終了時点';
  $('upd').textContent=c?c.d+' '+c.t+' 更新'+(S.mode==='sample'||m.sample_note||!age(c)?'':'（'+age(c)+'）'):'更新時刻なし';
  $('src').innerHTML='<b>実況</b>　<a href="https://x.com/kobenohashiriya" target="_blank" rel="noopener" style="color:var(--gold)">神戸の走り屋 @kobenohashiriya</a><br>'+esc(m.source_note||'速報値')+'・独自モデルによる予想';
@@ -244,7 +244,7 @@ function exportSVG(){
  var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+total+'" viewBox="0 0 '+W+' '+total+'">'
  +'<rect width="'+W+'" height="'+total+'" fill="#ffffff"/>'
  +'<rect width="'+W+'" height="'+headH+'" fill="'+P.pine+'"/>'
- +'<text x="30" y="52" font-size="34" font-weight="700" fill="#ffffff">全国高校駅伝 予想グラフ（β版）</text>'
+ +'<text x="30" y="52" font-size="34" font-weight="700" fill="#ffffff">全国高校駅伝 予想グラフ</text>'
  +'<text x="30" y="90" font-size="24" fill="'+P.gold+'">'+esc(stage)+'　'+esc(m.updated_at||'')+' 更新</text>'
  +'<text x="'+(W-30)+'" y="52" font-size="22" text-anchor="end" fill="#ffffff">独自モデルによる予想</text>'
  +'<g transform="translate(30,'+headH+')">'+svgs[0].outerHTML.replace('<svg ','<svg width="1140" height="'+H1+'" ')+'</g>'
@@ -294,7 +294,7 @@ function shareProjImage(){
  var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'
  +'<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>'
  +'<rect width="'+W+'" height="'+headH+'" fill="'+P.pine+'"/>'
- +'<text x="30" y="52" font-size="34" font-weight="700" fill="#ffffff">'+(fin?'第103回 全国高校駅伝 最終結果（β版）':'第103回 全国高校駅伝 最終予想順位（β版）')+'</text>'
+ +'<text x="30" y="52" font-size="34" font-weight="700" fill="#ffffff">'+(fin?'第103回 全国高校駅伝 最終結果':'第103回 全国高校駅伝 最終予想順位')+'</text>'
  +'<text x="30" y="90" font-size="24" fill="'+P.gold+'">'+esc(stage)+'　'+esc(m.updated_at||'')+' 更新</text>'
  +(fin?'':'<text x="'+(W-30)+'" y="52" font-size="22" text-anchor="end" fill="#ffffff">独自モデルによる予想</text>')
  +'<text x="45" y="'+(headH+26)+'" font-size="20" fill="'+P.sub+'">順位</text>'
