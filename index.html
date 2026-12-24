@@ -413,6 +413,65 @@ function legView(a,note){
   return li(t,'<span class="rk">'+(b||u?'—':or(r.leg_rank))+'</span><span class="tm">'+chip(r)+esc(r.team_name)+(b?'<span class="tag out">'+esc(word(r.status))+'</span>':u?'<span class="tag">オープン参加</span>':'')+'</span><span class="tt">'+(b?'—':or(r.leg_time))+'<span class="gap">'+(b?'':diff(r.diff_sec))+'</span></span>'+
    '<span class="sub"><span class="who">'+or(r.athlete_name)+'</span><span>予想 '+or(r.pred_time)+'</span><span>累計 '+(b?'—':or(r.cumulative_time))+'</span></span>')}).join('')+'</ol>':'<p class="empty">この区間の結果がデータに入っていません。</p>');
 }
+function lt2s(s){if(s==null)return null;var p=(''+s).split(':').map(Number);if(p.some(function(x){return isNaN(x)}))return null;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:null}
+function st2(sec){sec=Math.round(sec);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;return h>0?h+':'+('0'+m).slice(-2)+':'+('0'+s2).slice(-2):m+':'+('0'+s2).slice(-2)}
+function sdif(sec){var r=Math.round(sec);return (r<0?'\u2212':r>0?'+':'\u00b1')+st2(Math.abs(r))}
+function shareCmpImage(){
+ var msg=document.getElementById('shareCmpMsg');var C=S.cmp;
+ if(!C){if(msg)msg.textContent='比較データがまだありません。';return}
+ if(msg)msg.textContent='画像を作成しています\u2026';
+ var P={ink:'#15221d',sub:'#55645d',line:'#d5ded8',pine:'#1d3b34',gold:'#e9b83f',fast:'#1e6fd9',slow:'#c0392b'};
+ var W=1200,headH=120,sumH=64,legH=C.legs.length*54,H=headH+44+36+sumH+52+36+legH+76;
+ function dc(d){return d<0?P.fast:d>0?P.slow:P.ink}
+ var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'
+ +'<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>'
+ +'<rect width="'+W+'" height="'+headH+'" fill="'+P.pine+'"/>'
+ +'<text x="30" y="54" font-size="38" font-weight="700" fill="#ffffff">'+esc(C.team)+'\u3000予測と実績の比較</text>'
+ +'<text x="30" y="94" font-size="24" fill="'+P.gold+'">全国高校駅伝（前回大会）\u3000差は「実績\u2212予測」</text>';
+ var y=headH+44;
+ s+='<text x="560" y="'+y+'" font-size="20" text-anchor="end" fill="'+P.sub+'">予測</text><text x="840" y="'+y+'" font-size="20" text-anchor="end" fill="'+P.sub+'">実績</text><text x="1170" y="'+y+'" font-size="20" text-anchor="end" fill="'+P.sub+'">差</text>';
+ y+=36;
+ C.groups.forEach(function(g,i){var d=g[1][1]-g[1][0];var yy=y+i*64+42;
+  s+='<rect x="0" y="'+(yy-42)+'" width="'+W+'" height="64" fill="#f4f7f5"/>'
+  +'<text x="30" y="'+yy+'" font-size="30" font-weight="700" fill="'+P.ink+'">'+g[0]+'</text>'
+  +'<text x="560" y="'+yy+'" font-size="30" fill="'+P.ink+'" text-anchor="end">'+st2(g[1][0])+'</text>'
+  +'<text x="840" y="'+yy+'" font-size="30" font-weight="700" fill="'+P.ink+'" text-anchor="end">'+st2(g[1][1])+'</text>'
+  +'<text x="1170" y="'+yy+'" font-size="30" font-weight="700" fill="'+dc(d)+'" text-anchor="end">'+sdif(d)+'</text>';});
+ y+=sumH+52;
+ s+='<text x="30" y="'+(y-14)+'" font-size="24" font-weight="700" fill="'+P.ink+'">区間ごと</text>'
+ +'<text x="120" y="'+y+'" font-size="20" fill="'+P.sub+'">走者</text><text x="700" y="'+y+'" font-size="20" text-anchor="end" fill="'+P.sub+'">予想</text><text x="950" y="'+y+'" font-size="20" text-anchor="end" fill="'+P.sub+'">実績</text><text x="1170" y="'+y+'" font-size="20" text-anchor="end" fill="'+P.sub+'">差</text>';
+ y+=36;
+ C.legs.forEach(function(r,i){var yy=y+i*54+38;
+  if(i%2===0)s+='<rect x="0" y="'+(yy-38)+'" width="'+W+'" height="54" fill="#f4f7f5"/>';
+  s+='<text x="30" y="'+yy+'" font-size="26" font-weight="700" fill="'+P.ink+'">'+r.leg+'区</text>'
+  +'<text x="120" y="'+yy+'" font-size="26" fill="'+P.ink+'">'+esc(r.name)+'</text>'
+  +'<text x="700" y="'+yy+'" font-size="26" fill="'+P.ink+'" text-anchor="end">'+esc(r.pred)+'</text>'
+  +'<text x="950" y="'+yy+'" font-size="26" fill="'+P.ink+'" text-anchor="end">'+esc(r.act)+'</text>'
+  +'<text x="1170" y="'+yy+'" font-size="26" font-weight="700" fill="'+dc(r.diff)+'" text-anchor="end">'+sdif(r.diff)+'</text>';});
+ s+='<text x="30" y="'+(H-28)+'" font-size="22" fill="'+P.sub+'">実況 神戸の走り屋 @kobenohashiriya</text>'
+ +'<text x="'+(W-30)+'" y="'+(H-28)+'" font-size="22" text-anchor="end" fill="'+P.sub+'">https://yoshit-svg.github.io/hs-ekiden-live-play/</text></svg>';
+ var url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml;charset=utf-8'}));
+ var img=new Image();
+ img.onload=function(){
+  var scale=2,cv=document.createElement('canvas');cv.width=W*scale;cv.height=H*scale;
+  var ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+  URL.revokeObjectURL(url);
+  cv.toBlob(function(blob){
+   if(!blob){if(msg)msg.textContent='画像の作成に失敗しました。';return}
+   var file=new File([blob],'koukou-comparison.png',{type:'image/png'});
+   var tot=C.groups[0],td=tot[1][1]-tot[1][0];
+   var text='【全国高校駅伝 予測と実績の比較】'+C.team+'\n総合 予測 '+st2(tot[1][0])+' / 実績 '+st2(tot[1][1])+'（差 '+sdif(td)+'）\n前回大会の記録です。\nhttps://yoshit-svg.github.io/hs-ekiden-live-play/\n#全国高校駅伝 #'+C.team.replace(/\s/g,'');
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],text:text}).then(function(){if(msg)msg.textContent='共有しました。'}).catch(function(){if(msg)msg.textContent='共有をキャンセルしました。'});
+   }else{
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='koukou-comparison.png';document.body.appendChild(a);a.click();a.remove();
+    if(msg)msg.textContent='画像を保存しました。そのままSNSに投稿できます。';
+   }
+  },'image/png');
+ };
+ img.onerror=function(){if(msg)msg.textContent='画像の作成に失敗しました。'};
+ img.src=url;
+}
 function detail(){
  var key={team_id:S.team},n=done(),fin=n===totLegs(),p=null,s=null,name='';
  function by(a){return a.filter(function(x){return(x.team_id||x.team_name)===S.team})[0]}
@@ -433,6 +492,20 @@ function detail(){
  for(var k=1;k<=totLegs();k++){var r=find(useRf?rfResults(k):results(k),key),b=bad(r);
   if((useRf||k<=n)&&r)h+='<div class="lg"><b>'+k+'区</b><span>'+or(r.athlete_name)+'</span><b>'+(b?esc(r.status==='DNF'?'棄権':word(r.status)):or(r.leg_time))+'</b><span>'+or(r.pred_time)+'</span>'+(b?'<span>—</span>':diff(r.diff_sec))+'</div>';
   else h+='<div class="lg yet"><span>'+k+'区</span><span>'+(r&&r.athlete_name?esc(r.athlete_name)+'（予想）':k<=n?'記録なし':'未確定')+'</span><span>—</span><span>'+(r?or(r.pred_time):'—')+'</span><span>—</span></div>'}
+ var cmp=null;
+ if(useRf){
+  var tp=0,ta=0,lrows=[],okc=true;
+  for(var k2=1;k2<=totLegs();k2++){var rr=find(rfResults(k2),key);if(!rr||bad(rr)){okc=false;break}
+   var as=lt2s(rr.leg_time),ps=lt2s(rr.pred_time);if(as==null||ps==null){okc=false;break}
+   tp+=ps;ta+=as;
+   lrows.push({leg:k2,name:rr.athlete_name||'',pred:rr.pred_time,act:rr.leg_time,diff:as-ps});}
+  if(okc)cmp={team:name,groups:[['総合',[tp,ta]]],legs:lrows};
+ }
+ if(cmp){S.cmp=cmp;
+  h+='<h3>予測と実績の比較（前回大会）</h3>'+cmp.groups.map(function(g){return '<div class="kv"><span>'+g[0]+'</span><strong>予測 '+st2(g[1][0])+' ・ 実績 '+st2(g[1][1])+' ・ 差 '+sdif(g[1][1]-g[1][0])+'</strong></div>'}).join('')
+  +'<div class="gbtns"><button class="gbtn" id="shareCmpBtn" type="button">比較を画像で共有・投稿</button><span class="small" id="shareCmpMsg">総合と区間ごとの比較を画像にして、SNS投稿や保存ができます。</span></div>';
+  setTimeout(function(){var b=document.getElementById('shareCmpBtn');if(b)b.addEventListener('click',shareCmpImage)},0);
+ }else S.cmp=null;
  return h+'</div>';
 }
 
