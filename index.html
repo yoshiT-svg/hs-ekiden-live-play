@@ -115,7 +115,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 10px}dt{c
 'use strict';
 var URL_='data.json',EVERY=60000,TIMEOUT=15000,KEY='hakone-live-last';
 var $=function(i){return document.getElementById(i)};
-var S={data:null,raw:'',mode:'',tab:null,leg:null,follow:true,team:null,busy:false,pushed:false,race:'girls'};
+var S={data:null,raw:'',mode:'',tab:null,leg:null,follow:true,team:null,busy:false,pushed:false,race:'girls',lview:'ind'};
 var STAGE={PRE_16_ENTRY:'16名エントリー時点',PRE_16_ENTRY_1210:'16名エントリー時点',LEG_ENTRY_1229:'区間エントリー反映',DAY1_MORNING_0102:'1/2朝の変更反映',DAY2_MORNING_0103:'1/3朝の変更反映'};
 var KM=[21.3,23.1,21.4,20.9,20.8,20.8,21.3,21.4,23.1,23.0];
 
@@ -138,6 +138,7 @@ function rank(t){return t.is_ranked===false||t.rank==null?'—':esc(t.rank)}
 function diff(d){if(!num(d))return '<span class="diff">—</span>';var r=Math.round(d);
  return '<span class="diff '+(r<0?'fast':r>0?'slow':'')+'">'+(r<0?'−':r>0?'+':'±')+Math.abs(r)+'秒</span>'}
 function pct(p){if(!num(p))return '—';var r=Math.round(p);if(done()<10){if(r<=0)return '1%未満';if(r>=100)return '99%以上'}return r+'%'}
+function gapStr(sec){if(sec===0)return 'トップ';sec=Math.round(sec);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;return '+'+(h>0?h+':'+('0'+m).slice(-2)+':'+('0'+s2).slice(-2):m+':'+('0'+s2).slice(-2))}
 function probs(t){return '<span class="probs">'+[['優勝','win_prob_pct'],['3位以内','top3_prob_pct'],['シード','seed_prob_pct']].map(function(x){var v=t[x[1]];
  return '<span class="p">'+x[0]+'<b>'+pct(v)+'</b><span class="trk"><i style="width:'+(num(v)?Math.max(0,Math.min(100,v)):0)+'%"></i></span></span>'}).join('')+'</span>'}
 function li(t,inner){return '<li class="'+(t.is_ranked===false?'open':'')+'"><button class="row" data-team="'+esc(t.team_id||t.team_name)+'">'+inner+'</button></li>'}
@@ -185,7 +186,6 @@ function psec(t,k){var v=t[k+'_sec'];if(num(v))return v;var s2=t[k+'_time'];if(!
 function tlab(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h+':'+('0'+m).slice(-2)}
 function pal(){var cs=getComputedStyle(document.documentElement);function g(n,d){var v=(cs.getPropertyValue(n)||'').trim();return v||d}return{ink:g('--ink','#15221d'),sub:g('--sub','#55645d'),line:g('--line','#d5ded8'),sheet:g('--sheet','#ffffff'),pine:g('--pine','#1d3b34'),gold:g('--gold','#e9b83f')}}
 function chartPos(){var a=list('projection').filter(function(t){return t.is_ranked!==false&&num(t.rank)}).slice().sort(function(x,y){return x.rank-y.rank});var pos={};a.forEach(function(t,i){pos[t.team_id]={p10:psec(t,'p10'),p90:psec(t,'p90'),exp:t.expected_total_sec,rk:num(t.exp_rank)?t.exp_rank:t.rank,row:i}});return{a:a,pos:pos}}
-function lerpPos(from,to,e){if(!from)return to;var o={};for(var k in to){var f=from[k],t=to[k];o[k]=f?{p10:f.p10+(t.p10-f.p10)*e,p90:f.p90+(t.p90-f.p90)*e,exp:f.exp+(t.exp-f.exp)*e,rk:f.rk+(t.rk-f.rk)*e,row:(f.row!=null?f.row+(t.row-f.row)*e:t.row)}:t}return o}
 function rowCells(a,pos,P,y){return ''}
 function stageIn(){var m=(S.data&&S.data.meta)||{};return m.legs_done===totLegs()?'最終結果':(m.legs_done===0||m.legs_done==null?'レース前':(m.legs_done+'区終了時点'))}
 function svgA(W,P,pos){
@@ -224,49 +224,19 @@ function buildCharts(W,P,pos){
  +'<h3>予測順位（期待値）</h3><p class="lead">丸の位置が予測順位の期待値です。赤い破線が入賞の境界（8位）です。</p>'+svgB(W,P,pos)
  ;
 }
-var chartAnim={seq:{a:0,b:0},prev:null,prevKey:''};
-function tweenBox(which,fromPos,toPos){
- var box=document.getElementById(which==='a'?'chartABox':'chartBBox');if(!box)return;
- var my=++chartAnim.seq[which],start=performance.now(),dur=1600,P=pal();
- function frame(now){
-  if(chartAnim.seq[which]!==my)return;
-  var t=Math.min(1,(now-start)/dur),e=1-Math.pow(1-t,3);
-  var cur=lerpPos(fromPos,toPos,e);
-  box.innerHTML=(which==='a'?svgA:svgB)(1000,P,cur);
-  if(t<1)requestAnimationFrame(frame);
- }
- requestAnimationFrame(frame);
-}
-function collapsedPos(cp,which){
- var o={};cp.a.forEach(function(t){var p=cp.pos[t.team_id];
-  o[t.team_id]=which==='a'?{p10:p.exp,p90:p.exp,exp:p.exp,rk:p.rk,row:p.row}:{p10:p.p10,p90:p.p90,exp:p.exp,rk:t.rank,row:p.row}});
- return o;
-}
-function animateCharts(){
- var cp=chartPos();if(!cp.a.length)return;
- var key=JSON.stringify(cp.pos);
- var from=(chartAnim.prev&&chartAnim.prevKey!==key)?chartAnim.prev:null;
- tweenBox('a',from||collapsedPos(cp,'a'),cp.pos);
- tweenBox('b',from||collapsedPos(cp,'b'),cp.pos);
- chartAnim.prev=cp.pos;chartAnim.prevKey=key;
-}
-function replayChart(which){
- var cp=chartPos();if(!cp.a.length)return;
- tweenBox(which,collapsedPos(cp,which),cp.pos);
-}
 function projGraph(){
  var cp=chartPos();
  var mm=S.data.meta||{},stageTxt=mm.legs_done===totLegs()?'最終結果':(mm.legs_done===0?'レース前':(mm.legs_done+'区終了時点'));
  var stageHtml='<p><span class="stagebig">'+stageTxt+'</span>'+(mm.updated_at?' <span class="small">'+esc(mm.updated_at)+' 更新</span>':'')+'</p>';
  if(!cp.a.length)return '<p class="empty">予想データがまだ届いていません。</p>';
  var P=pal();
- var html=stageHtml+'<div class="chead"><span class="ctitle">予想タイムと80%予測区間</span><button class="rbtn" type="button" data-replay="a">▶ アニメーション</button></div>'
+ var html=stageHtml+'<div class="chead"><span class="ctitle">予想タイムと80%予測区間</span></div>'
  +'<p class="lead">丸が予想タイム、帯が80%予測区間（p10〜p90）です。</p><div id="chartABox">'+svgA(1000,P,cp.pos)+'</div>'
- +'<div class="chead"><span class="ctitle">予測順位（期待値）</span><button class="rbtn" type="button" data-replay="b">▶ アニメーション</button></div>'
+ +'<div class="chead"><span class="ctitle">予測順位（期待値）</span></div>'
  +'<p class="lead">丸の位置が予測順位の期待値です。赤い破線が入賞の境界（8位）です。</p><div id="chartBBox">'+svgB(1000,P,cp.pos)+'</div>'
  +'<p class="small">関東学生連合は順位の対象外のため、グラフに入れていません。</p>'
  +'<div class="gbtns"><button class="gbtn" id="shareGraphBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>グラフ画像を共有・投稿</button><span class="small" id="shareGraphMsg">画像を作って、SNS投稿や保存ができます。</span></div>';
- setTimeout(function(){animateCharts();var b=document.getElementById('shareGraphBtn');if(b)b.addEventListener('click',shareGraphImage)},0);
+ setTimeout(function(){var b=document.getElementById('shareGraphBtn');if(b)b.addEventListener('click',shareGraphImage)},0);
  return html;
 }
 function exportSVG(){
@@ -404,7 +374,22 @@ function legs(){
    return li(t,'<span class="rk">—</span><span class="tm">'+chip(r)+esc(r.team_name)+(u?'<span class="tag">オープン参加</span>':'')+'</span><span class="tt">予想 '+or(r.pred_time)+'</span><span class="sub"><span class="who">'+or(r.athlete_name)+'</span></span>')}).join('')+'</ol>';
  }
  var a=results(S.leg).slice();
- return c+head(S.leg+'区の結果','左の数字は区間順位。累計は'+S.leg+'区までの合計タイムです。')+(a.length?'<ol class="list">'+a.map(function(r){
+ var tog='<div class="pvt" role="group" aria-label="表示方法"><button data-lview="ind" aria-pressed="'+(S.lview!=='team')+'">個人記録</button><button data-lview="team" aria-pressed="'+(S.lview==='team')+'">学校順位</button></div>';
+ if(S.lview==='team'){
+  var rk=a.filter(function(r){return !bad(r)&&!isUnion(r)&&num(r.cumulative_sec)}).slice();
+  var hasRank=rk.length>0&&rk.every(function(r){return num(r.cumulative_rank)});
+  rk.sort(function(x,y){return hasRank?(x.cumulative_rank-y.cumulative_rank||x.cumulative_sec-y.cumulative_sec):(x.cumulative_sec-y.cumulative_sec)});
+  var ot=a.filter(function(r){return bad(r)||isUnion(r)||!num(r.cumulative_sec)});
+  var lead=rk.length?rk[0].cumulative_sec:0;
+  var items=rk.map(function(r,i){var t={team_id:r.team_id,team_name:r.team_name,is_ranked:true};
+   return li(t,'<span class="rk">'+(hasRank?r.cumulative_rank:(i+1))+'</span><span class="tm">'+chip(r)+esc(r.team_name)+'</span><span class="tt">'+or(r.cumulative_time)+'<span class="gap">'+gapStr(r.cumulative_sec-lead)+'</span></span>'+
+   '<span class="sub"><span class="who">'+or(r.athlete_name)+'</span><span>'+S.leg+'区 '+or(r.leg_time)+(num(r.leg_rank)?'（区間'+r.leg_rank+'位）':'')+'</span></span>')});
+  ot.forEach(function(r){var b=bad(r),u=isUnion(r),t={team_id:r.team_id,team_name:r.team_name,is_ranked:false};
+   items.push(li(t,'<span class="rk">—</span><span class="tm">'+chip(r)+esc(r.team_name)+(b?'<span class="tag out">'+esc(word(r.status))+'</span>':u?'<span class="tag">オープン参加</span>':'')+'</span><span class="tt">'+(num(r.cumulative_sec)?or(r.cumulative_time):'—')+'</span>'+
+   '<span class="sub"><span class="who">'+or(r.athlete_name)+'</span></span>'))});
+  return c+head(S.leg+'区終了時点の学校順位',S.leg+'区までの合計タイムによる順位です。下の段はその区間の走者と区間タイムです。')+tog+(items.length?'<ol class="list">'+items.join('')+'</ol>':'<p class="empty">この区間の結果がデータに入っていません。</p>');
+ }
+ return c+head(S.leg+'区の結果','左の数字は区間順位。累計は'+S.leg+'区までの合計タイムです。')+tog+(a.length?'<ol class="list">'+a.map(function(r){
   var b=bad(r),u=isUnion(r),t={team_id:r.team_id,team_name:r.team_name,is_ranked:!(b||u)};
   return li(t,'<span class="rk">'+(b||u?'—':or(r.leg_rank))+'</span><span class="tm">'+chip(r)+esc(r.team_name)+(b?'<span class="tag out">'+esc(word(r.status))+'</span>':u?'<span class="tag">オープン参加</span>':'')+'</span><span class="tt">'+(b?'—':or(r.leg_time))+'<span class="gap">'+(b?'':diff(r.diff_sec))+'</span></span>'+
    '<span class="sub"><span class="who">'+or(r.athlete_name)+'</span><span>予想 '+or(r.pred_time)+'</span><span>累計 '+(b?'—':or(r.cumulative_time))+'</span></span>')}).join('')+'</ol>':'<p class="empty">この区間の結果がデータに入っていません。</p>');
@@ -520,7 +505,7 @@ window.addEventListener('popstate',function(){S.pushed=false;if($('dlg').open)$(
 $('dlg').addEventListener('click',function(e){if(e.target===this||e.target.id==='dlgClose')closeTeam()});
 $('panel').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
  if(b.dataset.pview){S.pview=b.dataset.pview;render();return}
- if(b.dataset.replay){replayChart(b.dataset.replay);return}
+ if(b.dataset.lview){S.lview=b.dataset.lview;render();return}
  if(b.dataset.rview){S.rview=b.dataset.rview;S.ropen=null;render();return}
  if(b.dataset.acc){S.ropen=(S.ropen===b.dataset.acc)?'':b.dataset.acc;render();return}
  if(b.dataset.athlete){openAthlete(b.dataset.athlete);return}
