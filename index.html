@@ -150,7 +150,7 @@ function course(){
 }
 function header(){
  var m=S.data.meta,n=done(),c=clock(m.generated_at);
- $('title').textContent=m.title||'全国高校駅伝 実況ライブ';
+ $('title').innerHTML=esc(m.title||'全国高校駅伝 実況ライブ')+'<span class="beta">β版</span>';
  $('now').textContent=n===0?'レース前':n===totLegs()?'全区間終了':n+'区終了時点';
  $('upd').textContent=c?c.d+' '+c.t+' 更新'+(S.mode==='sample'||m.sample_note||!age(c)?'':'（'+age(c)+'）'):'更新時刻なし';
  $('src').innerHTML='<b>実況</b>　<a href="https://x.com/kobenohashiriya" target="_blank" rel="noopener" style="color:var(--gold)">神戸の走り屋 @kobenohashiriya</a><br>'+esc(m.source_note||'速報値')+'・独自モデルによる予想';
