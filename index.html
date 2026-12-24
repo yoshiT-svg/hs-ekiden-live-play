@@ -389,7 +389,8 @@ function legs(){
    '<span class="sub"><span class="who">'+or(r.athlete_name)+'</span></span>'))});
   return c+head(S.leg+'区終了時点の学校順位',S.leg+'区までの合計タイムによる順位です。下の段はその区間の走者と区間タイムです。')+tog+(items.length?'<ol class="list">'+items.join('')+'</ol>':'<p class="empty">この区間の結果がデータに入っていません。</p>');
  }
- return c+head(S.leg+'区の結果','左の数字は区間順位。累計は'+S.leg+'区までの合計タイムです。')+tog+(a.length?'<ol class="list">'+a.map(function(r){
+ var ai=a.slice().sort(function(x,y){var kx=(bad(x)||isUnion(x)||!num(x.leg_rank))?99999:x.leg_rank,ky=(bad(y)||isUnion(y)||!num(y.leg_rank))?99999:y.leg_rank;return kx-ky});
+ return c+head(S.leg+'区の結果','左の数字は区間順位。累計は'+S.leg+'区までの合計タイムです。')+tog+(ai.length?'<ol class="list">'+ai.map(function(r){
   var b=bad(r),u=isUnion(r),t={team_id:r.team_id,team_name:r.team_name,is_ranked:!(b||u)};
   return li(t,'<span class="rk">'+(b||u?'—':or(r.leg_rank))+'</span><span class="tm">'+chip(r)+esc(r.team_name)+(b?'<span class="tag out">'+esc(word(r.status))+'</span>':u?'<span class="tag">オープン参加</span>':'')+'</span><span class="tt">'+(b?'—':or(r.leg_time))+'<span class="gap">'+(b?'':diff(r.diff_sec))+'</span></span>'+
    '<span class="sub"><span class="who">'+or(r.athlete_name)+'</span><span>予想 '+or(r.pred_time)+'</span><span>累計 '+(b?'—':or(r.cumulative_time))+'</span></span>')}).join('')+'</ol>':'<p class="empty">この区間の結果がデータに入っていません。</p>');
