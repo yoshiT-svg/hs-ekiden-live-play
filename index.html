@@ -183,6 +183,11 @@ function pal(){var cs=getComputedStyle(document.documentElement);function g(n,d)
 function chartPos(){var a=list('projection').filter(function(t){return t.is_ranked!==false&&num(t.rank)}).slice().sort(function(x,y){return x.rank-y.rank});var pos={};a.forEach(function(t,i){pos[t.team_id]={p10:psec(t,'p10'),p90:psec(t,'p90'),exp:t.expected_total_sec,rk:num(t.exp_rank)?t.exp_rank:t.rank,row:i}});return{a:a,pos:pos}}
 function rowCells(a,pos,P,y){return ''}
 function stageIn(){var m=(S.data&&S.data.meta)||{};return m.legs_done===totLegs()?'最終結果':(m.legs_done===0||m.legs_done==null?'レース前':(m.legs_done+'区終了時点'))}
+function lum01(hex){var h=(''+hex).replace('#','');if(h.length!==6)return 0.5;var r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255;return 0.2126*r+0.7152*g+0.0722*b}
+function edgeFor(c,c2){if(c2)return c2;return lum01(c)>0.55?'#5b6a63':'rgba(0,0,0,0.28)'}
+function chipRect(x,y,w,h,c,c2){var e=edgeFor(c,c2);
+ if(c2)return '<path d="M'+x+' '+y+' h'+w+' v'+h+' z" fill="'+c+'"/><path d="M'+x+' '+y+' v'+h+' h'+w+' z" fill="'+c2+'"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="none" stroke="'+e+'" stroke-width="1.4"/>';
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+c+'" stroke="'+e+'" stroke-width="1.4"/>'}
 function svgA(W,P,pos){
  var cp=chartPos(),a=cp.a;if(!a.length)return '';
  var LB=238,RB=30,top=44,rh=37,H=top+a.length*rh+34;
@@ -193,10 +198,10 @@ function svgA(W,P,pos){
  var g='';for(var tv=Math.ceil(lo/step)*step;tv<hi;tv+=step){g+='<line x1="'+X(tv)+'" y1="'+(top-14)+'" x2="'+X(tv)+'" y2="'+(top+a.length*rh+4)+'" stroke="'+P.line+'"/><text x="'+X(tv)+'" y="'+(H-8)+'" font-size="21" text-anchor="middle" fill="'+P.sub+'">'+tlab(tv)+'</text>'}
  var bars=a.map(function(t,i){var p=pos[t.team_id];var y=top+(p.row!=null?p.row:i)*rh+rh/2,c=t.color||'#2f6b5b';
   return '<text x="10" y="'+(y+8)+'" font-size="24" font-weight="700" fill="'+P.ink+'">'+t.rank+'</text>'
-  +'<rect x="52" y="'+(y-11)+'" width="12" height="22" rx="3" fill="'+c+'" stroke="rgba(127,127,127,.45)"/>'
+  +chipRect(52,y-11,12,22,c,t.color2)
   +'<text x="74" y="'+(y+8)+'" font-size="23" fill="'+P.ink+'">'+esc(t.team_name)+'</text>'
-  +'<rect x="'+X(p.p10)+'" y="'+(y-6)+'" width="'+Math.max(3,X(p.p90)-X(p.p10))+'" height="12" rx="6" fill="'+c+'" opacity="0.45"/>'
-  +'<circle cx="'+X(p.exp)+'" cy="'+y+'" r="7" fill="'+c+'" stroke="'+P.sheet+'" stroke-width="2"/>'}).join('');
+  +'<rect x="'+X(p.p10)+'" y="'+(y-6)+'" width="'+Math.max(3,X(p.p90)-X(p.p10))+'" height="12" rx="6" fill="'+c+'" opacity="'+(lum01(c)>0.55?0.9:0.45)+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="1.5"/>'
+  +'<circle cx="'+X(p.exp)+'" cy="'+y+'" r="7" fill="'+c+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2.5"/>'}).join('');
  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="予想タイムの範囲グラフ">'+g+bars+'<text x="'+(W-30)+'" y="30" font-size="26" font-weight="800" text-anchor="end" fill="'+P.ink+'">'+stageIn()+'</text></svg>';
 }
 function svgB(W,P,pos){
@@ -207,9 +212,9 @@ function svgB(W,P,pos){
  g2+='<line x1="'+X2(8.5)+'" y1="'+(top-14)+'" x2="'+X2(10.5)+'" y2="'+(top+a.length*rh+4)+'" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 5"/>';
  var dots=a.map(function(t,i){var p=pos[t.team_id];var y=top+(p.row!=null?p.row:i)*rh+rh/2,c=t.color||'#2f6b5b',rx=Math.min(a.length,Math.max(1,p.rk));
   return '<text x="10" y="'+(y+8)+'" font-size="24" font-weight="700" fill="'+P.ink+'">'+t.rank+'</text>'
-  +'<rect x="52" y="'+(y-11)+'" width="12" height="22" rx="3" fill="'+c+'" stroke="rgba(127,127,127,.45)"/>'
+  +chipRect(52,y-11,12,22,c,t.color2)
   +'<text x="74" y="'+(y+8)+'" font-size="23" fill="'+P.ink+'">'+esc(t.team_name)+'</text>'
-  +'<circle cx="'+X2(rx)+'" cy="'+y+'" r="8" fill="'+c+'" stroke="'+P.sheet+'" stroke-width="2"/>'
+  +'<circle cx="'+X2(rx)+'" cy="'+y+'" r="8" fill="'+c+'" stroke="'+edgeFor(c,t.color2)+'" stroke-width="2.5"/>'
   +'<text x="'+(X2(rx)+14)+'" y="'+(y+7)+'" font-size="21" fill="'+P.sub+'">'+p.rk.toFixed(1)+'位</text>'}).join('');
  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="予測順位のグラフ">'+g2+dots+'<text x="'+(W-30)+'" y="30" font-size="26" font-weight="800" text-anchor="end" fill="'+P.ink+'">'+stageIn()+'</text></svg>';
 }
@@ -289,9 +294,7 @@ function shareProjImage(){
  var P={ink:'#15221d',sub:'#55645d',line:'#d5ded8',pine:'#1d3b34',gold:'#e9b83f'};
  var W=1200,headH=120,colH=36,rowH=62,footH=76,H=headH+colH+rows.length*rowH+footH;
  var m=S.data.meta||{},fin=m.legs_done===totLegs(),stage=fin?'最終結果':(m.legs_done===0?'レース前予想':(m.legs_done+'区終了時点'));
- function chipSvg(t,y){var c1=t.color||'#888888',c2=t.color2;
-  if(c2)return '<path d="M110 '+(y-24)+' h16 v30 z" fill="'+c1+'"/><path d="M126 '+(y+6)+' h-16 z" fill="'+c2+'"/>';
-  return '<rect x="110" y="'+(y-24)+'" width="16" height="30" rx="3" fill="'+c1+'"/>'}
+ function chipSvg(t,y){return chipRect(110,y-24,16,30,t.color||'#888888',t.color2)}
  var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'
  +'<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>'
  +'<rect width="'+W+'" height="'+headH+'" fill="'+P.pine+'"/>'
