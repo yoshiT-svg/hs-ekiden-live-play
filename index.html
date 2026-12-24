@@ -365,7 +365,7 @@ function rpFKey(){return S.race||'hk'}
 function rpFPath(){var mx=((S.data.meta.replay||{}).count||11)-1;return S.race?('replay/'+S.race+'/leg'+mx+'.json'):('replay/leg'+mx+'.json')}
 function ensureRf(){if(S.rfBusy||(S.rf&&S.rfKey===rpFKey()))return;S.rfBusy=true;fetch(rpFPath(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){S.rf=d;S.rfKey=rpFKey();S.rfBusy=false;if(S.tab==='legs'||S.tab==='projection')render();var dg=$('dlg');if(dg&&dg.open&&S.team)openTeam(S.team)}).catch(function(){S.rfBusy=false})}
 function legs(){
- var n=done(),c='<div class="chips" role="group" aria-label="区間を選ぶ">';
+ var n=done(),c='<div class="chips" style="grid-template-columns:repeat('+totLegs()+',1fr)" role="group" aria-label="区間を選ぶ">';
  for(var i=1;i<=totLegs();i++){c+='<button data-leg="'+i+'" aria-pressed="'+(i===S.leg)+'">'+i+'区</button>'}
  c+='</div>';
  if(S.leg==null)return head('区間','区間を選ぶと、その区間の結果や情報が見られます。')+c+'<p class="empty">区間を選んでください。</p>';
@@ -430,7 +430,7 @@ function detail(){
  if(s&&!o&&n&&!fin)h+='<h3>現在</h3><dl><dt>'+n+'区終了時点</dt><dd>'+(rank(s)==='—'?'—':rank(s)+'位')+'</dd><dt>合計タイム</dt><dd>'+or(s.cumulative_time)+'</dd>'+(nr?'':'<dt>トップとの差</dt><dd>'+(s.gap_leader_sec===0?'トップ':or(s.gap_leader))+'</dd>')+'</dl>';
  var useRf=!!(S.data.meta&&S.data.meta.replay&&S.rf&&S.rfKey===rpFKey());if(S.data.meta&&S.data.meta.replay&&!useRf)ensureRf();
  h+='<h3>区間ごとの結果'+(fin?'':'と予想')+(useRf?'（前回大会の実績）':'')+'</h3>'+(S.data.meta&&S.data.meta.replay&&!useRf?'<p class="small">前回大会の実績を読み込んでいます…</p>':'')+'<div class="lg hd"><span>区間</span><span>走者</span><span>実績</span><span>予想</span><span>差</span></div>';
- for(var k=1;k<=10;k++){var r=find(useRf?rfResults(k):results(k),key),b=bad(r);
+ for(var k=1;k<=totLegs();k++){var r=find(useRf?rfResults(k):results(k),key),b=bad(r);
   if((useRf||k<=n)&&r)h+='<div class="lg"><b>'+k+'区</b><span>'+or(r.athlete_name)+'</span><b>'+(b?esc(r.status==='DNF'?'棄権':word(r.status)):or(r.leg_time))+'</b><span>'+or(r.pred_time)+'</span>'+(b?'<span>—</span>':diff(r.diff_sec))+'</div>';
   else h+='<div class="lg yet"><span>'+k+'区</span><span>'+(r&&r.athlete_name?esc(r.athlete_name)+'（予想）':k<=n?'記録なし':'未確定')+'</span><span>—</span><span>'+(r?or(r.pred_time):'—')+'</span><span>—</span></div>'}
  return h+'</div>';
@@ -461,6 +461,8 @@ function render(){
  if(S.team&&$('dlg').open){var y=$('dlg').scrollTop,h=detail();if(h){$('dlg').innerHTML=h;$('dlg').scrollTop=y}}
 }
 
+function pbEvents(){return S.race==='boys'?[['m5000','5000m'],['m1500','1500m'],['m3000sc','3000mSC']]:[['m3000','3000m'],['m1500','1500m']]}
+function pbText(pb){var ev=pbEvents(),parts=ev.filter(function(e){return pb[e[0]]}).map(function(e){return e[1]+' '+pb[e[0]].time});return {main:pb[ev[0][0]]?pb[ev[0][0]].time:'',text:parts.join(' ・ ')}}
 function roster(){
  var R=S.data.roster;
  if(!R||!R.legs||!R.legs.length)return head('区間・選手一覧','区間ごとの出走選手と自己ベスト（PB）です。選手名を押すと特徴が見られます。')+'<p class="empty">選手データはまだ届いていません。区間エントリー発表後に表示されます。</p>';
@@ -469,10 +471,7 @@ function roster(){
  function short(p){return (p||'').split('（')[0]}
  function prow(e,idx){
   var a=ath[e.athlete_id]||{},c=cmap[e.team_id]||{};
-  var pb=a.pb||{},parts=[];
-  if(pb.half)parts.push('ハーフ '+pb.half.time);
-  if(pb.m10000)parts.push('10000m '+pb.m10000.time);
-  if(pb.m5000)parts.push('5000m '+pb.m5000.time);
+  var pb=a.pb||{},_pt=pbText(pb),parts=_pt.text?[_pt.text]:[];
   var feat=(a.features&&a.features[0])?esc(a.features[0]):'';
   return '<li><button class="row" data-athlete="'+esc(e.athlete_id)+'"><span class="rk">'+(idx+1)+'</span><span class="tm">'+chip(c)+esc(a.team_name||'')+'</span><span class="tt">'+esc(a.name||e.athlete_id)+'</span><span class="sub"><span class="who">'+(parts.length?esc(parts.join(' ・ ')):'PB記録なし')+'</span>'+(feat?'<span>'+feat+'</span>':'')+'</span></button></li>';
  }
@@ -486,8 +485,8 @@ function roster(){
    var a0=ath[rows[0].e.athlete_id]||{},c=cmap[tid]||{};
    var key='team'+tid,open=S.ropen===key;
    return '<button class="acc" data-acc="'+key+'" aria-expanded="'+open+'">'+chip(c)+esc(a0.team_name||'')+'<span class="chev">'+(open?'▾':'▸')+'</span></button>'+(open?'<ol class="list">'+rows.map(function(r){
-    var a=ath[r.e.athlete_id]||{},pb=a.pb||{};
-    return '<li><button class="row" data-athlete="'+esc(r.e.athlete_id)+'"><span class="rk">'+r.L.leg_num+'区</span><span class="tm">'+esc(a.name||'')+'</span><span class="tt">'+(pb.m10000?esc(pb.m10000.time):'')+'</span><span class="sub"><span class="who">'+(pb.half?'ハーフ '+esc(pb.half.time):'ハーフ 記録なし')+(pb.m5000?' ・ 5000m '+esc(pb.m5000.time):'')+'</span>'+((a.features&&a.features[0])?'<span>'+esc(a.features[0])+'</span>':'')+'</span></button></li>';
+    var a=ath[r.e.athlete_id]||{},pb=a.pb||{},pt=pbText(pb);
+    return '<li><button class="row" data-athlete="'+esc(r.e.athlete_id)+'"><span class="rk">'+r.L.leg_num+'区</span><span class="tm">'+esc(a.name||'')+'</span><span class="tt">'+(pt.main?esc(pt.main):'')+'</span><span class="sub"><span class="who">'+(pt.text?esc(pt.text):'PB記録なし')+'</span>'+((a.features&&a.features[0])?'<span>'+esc(a.features[0])+'</span>':'')+'</span></button></li>';
    }).join('')+'</ol>':'');
   }).join('');
  }
@@ -512,7 +511,7 @@ function openAthlete(aid){
  var d=$('dlg');
  d.innerHTML='<div class="dhead"><h2 id="dlgName">'+esc(a.name)+'</h2><button class="x" data-close aria-label="閉じる">×</button></div>'
  +'<p class="small">'+esc(prof)+'</p>'
- +'<h3>自己ベスト（PB）</h3>'+pbrow('ハーフマラソン',pb.half)+pbrow('10000m',pb.m10000)+pbrow('5000m',pb.m5000)
+ +'<h3>自己ベスト（PB）</h3>'+pbEvents().map(function(e){return pbrow(e[1],pb[e[0]])}).join('')
  +'<h3>特徴</h3>'+feats
  +'<h3>全国高校駅伝の実績</h3>'+hist;
  d.showModal();d.scrollTop=0;document.body.style.overflow='hidden';
