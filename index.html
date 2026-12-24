@@ -429,7 +429,7 @@ function detail(){
  }else h+='<p class="small">このチームの予想データがありません。</p>';
  if(s&&!o&&n&&!fin)h+='<h3>現在</h3><dl><dt>'+n+'区終了時点</dt><dd>'+(rank(s)==='—'?'—':rank(s)+'位')+'</dd><dt>合計タイム</dt><dd>'+or(s.cumulative_time)+'</dd>'+(nr?'':'<dt>トップとの差</dt><dd>'+(s.gap_leader_sec===0?'トップ':or(s.gap_leader))+'</dd>')+'</dl>';
  var useRf=!!(S.data.meta&&S.data.meta.replay&&S.rf&&S.rfKey===rpFKey());if(S.data.meta&&S.data.meta.replay&&!useRf)ensureRf();
- h+='<h3>区間ごとの結果'+(fin?'':'と予想')+(useRf?'（前回大会の実績）':'')+'</h3>'+(S.data.meta&&S.data.meta.replay&&!useRf?'<p class="small">前回大会の実績を読み込んでいます…</p>':'')<div class="lg hd"><span>区間</span><span>走者</span><span>実績</span><span>予想</span><span>差</span></div>';
+ h+='<h3>区間ごとの結果'+(fin?'':'と予想')+(useRf?'（前回大会の実績）':'')+'</h3>'+(S.data.meta&&S.data.meta.replay&&!useRf?'<p class="small">前回大会の実績を読み込んでいます…</p>':'')+'<div class="lg hd"><span>区間</span><span>走者</span><span>実績</span><span>予想</span><span>差</span></div>';
  for(var k=1;k<=10;k++){var r=find(useRf?rfResults(k):results(k),key),b=bad(r);
   if((useRf||k<=n)&&r)h+='<div class="lg"><b>'+k+'区</b><span>'+or(r.athlete_name)+'</span><b>'+(b?esc(r.status==='DNF'?'棄権':word(r.status)):or(r.leg_time))+'</b><span>'+or(r.pred_time)+'</span>'+(b?'<span>—</span>':diff(r.diff_sec))+'</div>';
   else h+='<div class="lg yet"><span>'+k+'区</span><span>'+(r&&r.athlete_name?esc(r.athlete_name)+'（予想）':k<=n?'記録なし':'未確定')+'</span><span>—</span><span>'+(r?or(r.pred_time):'—')+'</span><span>—</span></div>'}
