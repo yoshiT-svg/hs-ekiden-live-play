@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d3b34">
+<meta name="format-detection" content="telephone=no">
+<title>全国高校駅伝 実況ライブ</title>
+<style>
+:root{--pine:#1d3b34;--pine-soft:#b9cdc4;--gold:#e9b83f;--ground:#eef2ef;--sheet:#fff;--ink:#15221d;--sub:#55645d;--line:#d5ded8;--fast:#1457ad;--slow:#b3261e;--bar:#2f6b5b;--track:#dde6e0;--open:#e6ebe8;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--pine:#16302a;--ground:#0f1916;--sheet:#17231f;--ink:#e8efeb;--sub:#a3b3ab;--line:#2c3b35;--fast:#8dbaff;--slow:#ff9d93;--bar:#6bb39e;--track:#2b3a34;--open:#202d28}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.top{position:sticky;top:0;z-index:5;background:var(--pine);color:#fff;padding-top:env(safe-area-inset-top)}
+.r1{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:15px;font-weight:600;margin:0}
+.reload{min-height:44px;min-width:64px;text-align:right;font-size:14px;font-weight:600;color:var(--gold)}
+.r2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:-4px}
+.now{font-size:23px;font-weight:700;line-height:1.25}
+.upd{font-size:13px;text-align:right}
+.course{display:block;width:100%;height:34px;margin-top:2px}
+.src{font-size:12px;line-height:1.45;color:var(--pine-soft);padding:5px 0 4px;overflow-wrap:anywhere}
+.acc{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:8px 0 0;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+.acc .chev{margin-left:auto;color:var(--sub);font-weight:400}
+.dayh{font-size:13px;color:var(--sub);margin:16px 2px 2px;font-weight:700}
+.racetabs{display:flex;gap:8px;padding-top:8px}.racetabs button{flex:1;padding:9px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}.racetabs button[aria-pressed="true"]{background:var(--gold);color:#15221d;border-color:var(--gold)}
+.beta{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:#B7791F;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:.06em}
+.src b{color:#fff;font-weight:600}
+.note{display:none;font-size:13px;font-weight:600;padding:7px 0}
+.note.sample{display:block;background:#fff;color:#15221d}.note.stale{display:block;background:var(--gold);color:#241a00}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr)}
+.tabs button{min-height:44px;text-align:center;font-size:14px;font-weight:600;color:var(--pine-soft);border-bottom:4px solid transparent}
+.tabs [aria-selected=true]{color:#fff;border-color:var(--gold)}
+@media(max-height:480px){.top{position:static}}
+main{padding-top:12px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+h2{font-size:18px;margin:0;line-height:1.4}
+.lead{font-size:13px;color:var(--sub);margin:2px 0 10px}
+.list{list-style:none;margin:0 -16px;padding:0;background:var(--sheet);border-top:1px solid var(--line)}
+.list>li{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;column-gap:10px;width:100%;padding:10px 16px;align-items:baseline}
+.row:active{background:var(--ground)}
+.rk{font-size:20px;font-weight:700;text-align:right;line-height:1.2}
+.tm{font-size:16px;font-weight:700}
+.tt{font-size:16px;font-weight:600;text-align:right}
+.gap{display:inline-block;min-width:58px;text-align:right;font-size:14px;font-weight:400;color:var(--sub);margin-left:6px}
+.sub{grid-column:2/4;display:flex;flex-wrap:wrap;gap:0 10px;font-size:14px;color:var(--sub);margin-top:2px}
+.sub .who{flex:1 1 auto;color:var(--ink)}
+.diff{min-width:52px;text-align:right;font-weight:600}
+.fast{color:var(--fast)}.slow{color:var(--slow)}
+.open .row{background:var(--open)}.open .rk,.open .tm,.open .tt{color:var(--sub);font-weight:500}
+.tag{font-size:12px;font-weight:500;color:var(--sub);margin-left:8px;white-space:nowrap}
+.tag.out{color:var(--slow);font-weight:700}
+.probs{grid-column:2/4;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.p{font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline}
+.p b{font-size:14px;color:var(--ink);font-weight:600;white-space:nowrap}
+.trk{flex:0 0 100%;height:5px;background:var(--track);margin-top:3px}.trk i{display:block;height:100%;background:var(--bar)}
+.list>.seed{display:flex;align-items:center;gap:10px;background:var(--ground);padding:6px 16px;font-size:13px;font-weight:700;border-bottom:1px solid var(--line)}
+.seed:before,.seed:after{content:"";flex:1;height:3px;background:var(--gold)}
+.chips{display:grid;grid-template-columns:auto repeat(5,1fr);gap:6px;align-items:center;margin-bottom:14px}
+.chips span{font-size:13px;color:var(--sub);padding-right:4px}
+.chips button{min-height:44px;text-align:center;font-weight:600;background:var(--sheet);border:1px solid var(--line)}
+.chips [aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine);box-shadow:inset 0 -4px var(--gold)}
+.chips :disabled{background:none;color:var(--sub);opacity:.6;font-weight:400;border-style:dashed;cursor:default}
+.empty{background:var(--sheet);border:1px solid var(--line);padding:20px 16px;margin:0}
+.foot{font-size:12px;color:var(--sub);margin-top:16px}.pvt{display:flex;gap:8px;margin:0 0 12px}.pvt button{padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--sheet);color:var(--ink);font-size:14px;font-weight:600;min-height:40px}.pvt button[aria-pressed="true"]{background:var(--pine);color:#fff;border-color:var(--pine)}.replaybar{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:40;display:flex;align-items:center;gap:8px;background:var(--pine);color:#fff;padding:8px 10px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.35);max-width:96vw}.replaybar[hidden]{display:none}.replaybar button{min-height:40px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}.replaybar button:disabled{opacity:.35}.replaybar span{font-size:13px;font-weight:700;white-space:nowrap}..stagebig{display:inline-block;background:var(--pine);color:#fff;border-radius:8px;padding:6px 12px;font-size:16px;font-weight:800;margin:2px 0 4px}..chead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 2px}.chead .ctitle{font-size:17px;font-weight:700}.rbtn{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--sub);background:var(--sheet);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}..gbtns{display:flex;flex-direction:column;gap:10px;margin-top:16px}.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:12px 16px;border-radius:12px;font-size:16px;font-weight:700;border:1px solid var(--pine);background:var(--pine);color:#fff}.gbtn.sub{background:var(--sheet);color:var(--ink);border-color:var(--sub)}.gbtn svg{flex:0 0 auto}.chart{width:100%;height:auto;display:block;background:var(--sheet);border:1px solid var(--line);border-radius:10px;margin:0 0 18px}.chart text{fill:var(--ink)}.chart .muted{fill:var(--sub)}.chart .grid{stroke:var(--line);stroke-width:1}..chip{display:inline-block;width:11px;height:24px;border-radius:3px;margin-right:8px;vertical-align:-6px;border:1px solid rgba(127,127,127,.45)}.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.shb{display:inline-block;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--sheet);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;min-height:40px;line-height:20px}.foot p{margin:0 0 6px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:720px;max-height:92vh;max-height:92dvh;background:var(--sheet);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(8,20,16,.6)}
+@media(min-width:760px){dialog{margin:auto}}
+.dh{position:sticky;top:0;background:var(--pine);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 16px;z-index:1}
+.dh h2{font-size:20px}.dh button{min-height:44px;min-width:60px;text-align:right;font-weight:600;color:var(--gold)}
+.db{padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
+.db h3{font-size:15px;margin:20px 0 6px}.db h3:first-child{margin-top:0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 10px}dt{color:var(--sub);font-size:14px}dd{margin:0;text-align:right;font-weight:600}
+.db .probs{margin:10px 0}.small{font-size:13px;color:var(--sub);margin:4px 0}
+.lg{display:grid;grid-template-columns:38px minmax(0,1fr) 52px 52px 54px;gap:0 6px;border-top:1px solid var(--line);padding:8px 0;font-size:14px;align-items:baseline}
+.lg>:nth-child(n+3){text-align:right}.lg.hd{font-size:12px;color:var(--sub);border:0;padding:0 0 4px}
+.lg.yet{color:var(--sub)}.lg b{font-weight:600}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#092036"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="高校駅伝実況"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"></head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="r1"><h1 id="title">全国高校駅伝 実況ライブ<span class="beta">β版</span></h1><button class="reload" id="reload">更新する</button></div>
+  <div class="r2"><div class="now" id="now"></div><div class="upd" id="upd"></div></div>
+  <svg class="course" id="course" viewBox="0 0 1000 60" preserveAspectRatio="none" role="img"></svg>
+  <div class="src" id="src"></div>
+ </div>
+ <div class="note" id="note" role="status"><div class="wrap" id="noteText"></div></div>
+ <div class="wrap tabs" role="tablist" aria-label="表示の切り替え">
+  <button role="tab" id="t-standings" data-tab="standings" aria-controls="panel">現在順位</button>
+  <button role="tab" id="t-projection" data-tab="projection" aria-controls="panel">予想最終順位</button>
+  <button role="tab" id="t-legs" data-tab="legs" aria-controls="panel">区間</button>
+  <button role="tab" id="t-roster" data-tab="roster" aria-controls="panel">区間・選手</button>
+ </div>
+ <div class="wrap racetabs" role="group" aria-label="男女の切り替え"><button data-race="girls" aria-pressed="true">女子</button><button data-race="boys" aria-pressed="false">男子</button></div>
+</header><div id="replayBar" class="replaybar" hidden><button id="rpPrev" type="button">◀ 前の区間</button><span id="rpLabel"></span><button id="rpNext" type="button">次の区間 ▶</button><button id="rpPlay" type="button">▶ 自動再生</button></div>
+<main class="wrap"><div id="panel" role="tabpanel"></div><div class="share" id="share"></div><div class="foot" id="foot"></div></main>
+<dialog id="dlg" aria-labelledby="dlgName"></dialog>
+<div class="vh" id="live" aria-live="polite"></div>
+<script type="application/json" id="sample">{"meta":{"title":"全国高校駅伝 実況ライブ","race":"第103回全国高校駅伝","day":1,"generated_at":"2027-01-02T11:42:00+09:00","legs_done":5,"model_id":"Hakone_Hybrid_v3.2","stage":"PRE_16_ENTRY","carry":true,"source_note":"速報値（日テレ記録速報ベース）","sample_note":"これは開発用サンプルデータです。タイムは架空です。"},"standings":[{"rank":1,"team_id":"HK_UNIV_CHUO","team_name":"中央大","is_ranked":true,"cumulative_sec":19092,"cumulative_time":"5:18:12","gap_leader_sec":0,"gap_leader":"0:00","last_leg":{"leg_num":5,"athlete_id":"HKA_0071","athlete_name":"柴田　大地","leg_sec":4275,"leg_time":"71:15","leg_rank":9,"pred_sec":4264.01,"pred_time":"71:04","diff_sec":10}},{"rank":2,"team_id":"HK_UNIV_AOYAMAGAKUIN","team_name":"青山学院大","is_ranked":true,"cumulative_sec":19131,"cumulative_time":"5:18:51","gap_leader_sec":39,"gap_leader":"+0:39","last_leg":{"leg_num":5,"athlete_id":"HKA_1882","athlete_name":"古川　陽樹","leg_sec":4178,"leg_time":"69:38","leg_rank":1,"pred_sec":4261.63,"pred_time":"71:02","diff_sec":-83}},{"rank":3,"team_id":"HK_UNIV_WASEDA","team_name":"早稲田大","is_ranked":true,"cumulative_sec":19259,"cumulative_time":"5:20:59","gap_leader_sec":167,"gap_leader":"+2:47","last_leg":{"leg_num":5,"athlete_id":"HKA_0053","athlete_name":"工藤　慎作","leg_sec":4260,"leg_time":"71:00","leg_rank":6,"pred_sec":4203.47,"pred_time":"70:03","diff_sec":56}},{"rank":4,"team_id":"HK_UNIV_TEIKYO","team_name":"帝京大","is_ranked":true,"cumulative_sec":19326,"cumulative_time":"5:22:06","gap_leader_sec":234,"gap_leader":"+3:54","last_leg":{"leg_num":5,"athlete_id":"HKA_0134","athlete_name":"浅川　侑大","leg_sec":4255,"leg_time":"70:55","leg_rank":4,"pred_sec":4290.31,"pred_time":"71:30","diff_sec":-35}},{"rank":5,"team_id":"HK_UNIV_KOKUGAKUIN","team_name":"國學院大","is_ranked":true,"cumulative_sec":19346,"cumulative_time":"5:22:26","gap_leader_sec":254,"gap_leader":"+4:14","last_leg":{"leg_num":5,"athlete_id":"HKA_0031","athlete_name":"髙石　樹","leg_sec":4259,"leg_time":"70:59","leg_rank":5,"pred_sec":4222.39,"pred_time":"70:22","diff_sec":36}},{"rank":6,"team_id":"HK_UNIV_KOMAZAWA","team_name":"駒澤大","is_ranked":true,"cumulative_sec":19349,"cumulative_time":"5:22:29","gap_leader_sec":257,"gap_leader":"+4:17","last_leg":{"leg_num":5,"athlete_id":"HKA_0090","athlete_name":"安原　海晴","leg_sec":4205,"leg_time":"70:05","leg_rank":2,"pred_sec":4257.3,"pred_time":"70:57","diff_sec":-52}},{"rank":7,"team_id":"HK_UNIV_SOUKA","team_name":"創価大","is_ranked":true,"cumulative_sec":19357,"cumulative_time":"5:22:37","gap_leader_sec":265,"gap_leader":"+4:25","last_leg":{"leg_num":5,"athlete_id":"HKA_0385","athlete_name":"齋藤　一筋","leg_sec":4286,"leg_time":"71:26","leg_rank":10,"pred_sec":4322.12,"pred_time":"72:02","diff_sec":-36}},{"rank":8,"team_id":"HK_UNIV_JUNTENDO","team_name":"順天堂大","is_ranked":true,"cumulative_sec":19446,"cumulative_time":"5:24:06","gap_leader_sec":354,"gap_leader":"+5:54","last_leg":{"leg_num":5,"athlete_id":"HKA_0039","athlete_name":"村松　翼","leg_sec":4366,"leg_time":"72:46","leg_rank":15,"pred_sec":4324.53,"pred_time":"72:05","diff_sec":41}},{"rank":9,"team_id":"HK_UNIV_JOSAIDAI","team_name":"城西大","is_ranked":true,"cumulative_sec":19481,"cumulative_time":"5:24:41","gap_leader_sec":389,"gap_leader":"+6:29","last_leg":{"leg_num":5,"athlete_id":"HKA_0112","athlete_name":"村木　風舞","leg_sec":4265,"leg_time":"71:05","leg_rank":7,"pred_sec":4339.12,"pred_time":"72:19","diff_sec":-74}},{"rank":10,"team_id":"HK_UNIV_DAITOBUNKA","team_name":"大東文化大","is_ranked":true,"cumulative_sec":19549,"cumulative_time":"5:25:49","gap_leader_sec":457,"gap_leader":"+7:37","last_leg":{"leg_num":5,"athlete_id":"HKA_0253","athlete_name":"上田　翔大","leg_sec":4366,"leg_time":"72:46","leg_rank":15,"pred_sec":4367.82,"pred_time":"72:48","diff_sec":-1}},{"rank":11,"team_id":"HK_UNIV_NSSU","team_name":"日本体育大","is_ranked":true,"cumulative_sec":19576,"cumulative_time":"5:26:16","gap_leader_sec":484,"gap_leader":"+8:04","last_leg":{"leg_num":5,"athlete_id":"HKA_0857","athlete_name":"大島　脩太","leg_sec":4286,"leg_time":"71:26","leg_rank":10,"pred_sec":4403.52,"pred_time":"73:24","diff_sec":-117}},{"rank":12,"team_id":"HK_UNIV_TOKAI","team_name":"東海大","is_ranked":true,"cumulative_sec":19595,"cumulative_time":"5:26:35","gap_leader_sec":503,"gap_leader":"+8:23","last_leg":{"leg_num":5,"athlete_id":"HKA_0200","athlete_name":"永本　脩","leg_sec":4252,"leg_time":"70:52","leg_rank":3,"pred_sec":4316.24,"pred_time":"71:56","diff_sec":-64}},{"rank":13,"team_id":"HK_UNIV_CHUOGAKUIN","team_name":"中央学院大","is_ranked":true,"cumulative_sec":19633,"cumulative_time":"5:27:13","gap_leader_sec":541,"gap_leader":"+9:01","last_leg":{"leg_num":5,"athlete_id":"HKA_0191","athlete_name":"米田　昂太","leg_sec":4269,"leg_time":"71:09","leg_rank":8,"pred_sec":4363.45,"pred_time":"72:43","diff_sec":-94}},{"rank":null,"team_id":"HK_SELECT_KANTO","team_name":"関東学生連合","is_ranked":false,"cumulative_sec":19643,"cumulative_time":"5:27:23","gap_leader_sec":null,"gap_leader":null,"last_leg":{"leg_num":5,"athlete_id":"HKA_0915","athlete_name":"小林　晴琉","leg_sec":4366,"leg_time":"72:46","leg_rank":15,"pred_sec":4381.96,"pred_time":"73:02","diff_sec":-15}},{"rank":14,"team_id":"HK_UNIV_KANAGAWA","team_name":"神奈川大","is_ranked":true,"cumulative_sec":19665,"cumulative_time":"5:27:45","gap_leader_sec":573,"gap_leader":"+9:33","last_leg":{"leg_num":5,"athlete_id":"HKA_0267","athlete_name":"三原　涼雅","leg_sec":4353,"leg_time":"72:33","leg_rank":13,"pred_sec":4371.89,"pred_time":"72:52","diff_sec":-18}},{"rank":15,"team_id":"HK_UNIV_TOKYO_NODAI","team_name":"東京農業大","is_ranked":true,"cumulative_sec":19695,"cumulative_time":"5:28:15","gap_leader_sec":603,"gap_leader":"+10:03","last_leg":{"leg_num":5,"athlete_id":"HKA_1941","athlete_name":"渡邉　輝翔","leg_sec":4340,"leg_time":"72:20","leg_rank":12,"pred_sec":4404.67,"pred_time":"73:25","diff_sec":-64}},{"rank":16,"team_id":"HK_UNIV_TOYO","team_name":"東洋大","is_ranked":true,"cumulative_sec":19733,"cumulative_time":"5:28:53","gap_leader_sec":641,"gap_leader":"+10:41","last_leg":{"leg_num":5,"athlete_id":"HKA_0171","athlete_name":"陳内　紫音","leg_sec":4432,"leg_time":"73:52","leg_rank":20,"pred_sec":4361.41,"pred_time":"72:41","diff_sec":70}},{"rank":17,"team_id":"HK_UNIV_SENSHU","team_name":"専修大","is_ranked":true,"cumulative_sec":19755,"cumulative_time":"5:29:15","gap_leader_sec":663,"gap_leader":"+11:03","last_leg":{"leg_num":5,"athlete_id":"HKA_0843","athlete_name":"平松　龍青","leg_sec":4455,"leg_time":"74:15","leg_rank":21,"pred_sec":4384.48,"pred_time":"73:04","diff_sec":70}},{"rank":18,"team_id":"HK_UNIV_NIHON","team_name":"日本大","is_ranked":true,"cumulative_sec":19766,"cumulative_time":"5:29:26","gap_leader_sec":674,"gap_leader":"+11:14","last_leg":{"leg_num":5,"athlete_id":"HKA_0160","athlete_name":"後藤　玄樹","leg_sec":4357,"leg_time":"72:37","leg_rank":14,"pred_sec":4357.04,"pred_time":"72:37","diff_sec":0}},{"rank":19,"team_id":"HK_UNIV_HOSEI","team_name":"法政大","is_ranked":true,"cumulative_sec":19817,"cumulative_time":"5:30:17","gap_leader_sec":725,"gap_leader":"+12:05","last_leg":{"leg_num":5,"athlete_id":"HKA_0467","athlete_name":"野田　晶斗","leg_sec":4366,"leg_time":"72:46","leg_rank":15,"pred_sec":4318.47,"pred_time":"71:58","diff_sec":47}},{"rank":20,"team_id":"HK_UNIV_YAMANASHIGAKUIN","team_name":"山梨学院大","is_ranked":true,"cumulative_sec":19868,"cumulative_time":"5:31:08","gap_leader_sec":776,"gap_leader":"+12:56","last_leg":{"leg_num":5,"athlete_id":"HKA_1945","athlete_name":"丹野　和馬","leg_sec":4424,"leg_time":"73:44","leg_rank":19,"pred_sec":4401.47,"pred_time":"73:21","diff_sec":22}}],"projection":[{"rank":1,"team_id":"HK_UNIV_AOYAMAGAKUIN","team_name":"青山学院大","is_ranked":true,"expected_total_sec":38406.8,"expected_total_time":"10:40:07","p10_time":"10:36:29","p90_time":"10:44:07","win_prob_pct":59.67,"top3_prob_pct":92.88,"seed_prob_pct":100.0,"exp_rank":1.68,"actual_so_far_sec":19131,"carry_shift_sec":-23.3},{"rank":2,"team_id":"HK_UNIV_CHUO","team_name":"中央大","is_ranked":true,"expected_total_sec":38483.8,"expected_total_time":"10:41:24","p10_time":"10:37:51","p90_time":"10:45:19","win_prob_pct":34.74,"top3_prob_pct":87.04,"seed_prob_pct":100.0,"exp_rank":2.16,"actual_so_far_sec":19092,"carry_shift_sec":-24.5},{"rank":3,"team_id":"HK_UNIV_KOKUGAKUIN","team_name":"國學院大","is_ranked":true,"expected_total_sec":38736.2,"expected_total_time":"10:45:36","p10_time":"10:42:06","p90_time":"10:49:31","win_prob_pct":2.35,"top3_prob_pct":38.39,"seed_prob_pct":99.22,"exp_rank":4.48,"actual_so_far_sec":19346,"carry_shift_sec":43.8},{"rank":4,"team_id":"HK_UNIV_KOMAZAWA","team_name":"駒澤大","is_ranked":true,"expected_total_sec":38755.7,"expected_total_time":"10:45:56","p10_time":"10:42:24","p90_time":"10:49:47","win_prob_pct":1.68,"top3_prob_pct":33.17,"seed_prob_pct":99.12,"exp_rank":4.71,"actual_so_far_sec":19349,"carry_shift_sec":26.6},{"rank":5,"team_id":"HK_UNIV_WASEDA","team_name":"早稲田大","is_ranked":true,"expected_total_sec":38792.2,"expected_total_time":"10:46:32","p10_time":"10:42:59","p90_time":"10:50:24","win_prob_pct":1.06,"top3_prob_pct":24.8,"seed_prob_pct":98.6,"exp_rank":5.13,"actual_so_far_sec":19259,"carry_shift_sec":23.5},{"rank":6,"team_id":"HK_UNIV_SOUKA","team_name":"創価大","is_ranked":true,"expected_total_sec":38870.8,"expected_total_time":"10:47:51","p10_time":"10:44:16","p90_time":"10:51:49","win_prob_pct":0.27,"top3_prob_pct":11.34,"seed_prob_pct":97.0,"exp_rank":6.11,"actual_so_far_sec":19357,"carry_shift_sec":-0.5},{"rank":7,"team_id":"HK_UNIV_TEIKYO","team_name":"帝京大","is_ranked":true,"expected_total_sec":38876.9,"expected_total_time":"10:47:57","p10_time":"10:44:24","p90_time":"10:51:50","win_prob_pct":0.19,"top3_prob_pct":9.78,"seed_prob_pct":97.0,"exp_rank":6.19,"actual_so_far_sec":19326,"carry_shift_sec":-22.9},{"rank":8,"team_id":"HK_UNIV_JUNTENDO","team_name":"順天堂大","is_ranked":true,"expected_total_sec":38983.6,"expected_total_time":"10:49:44","p10_time":"10:46:06","p90_time":"10:53:43","win_prob_pct":0.03,"top3_prob_pct":2.24,"seed_prob_pct":91.84,"exp_rank":7.53,"actual_so_far_sec":19446,"carry_shift_sec":2.4},{"rank":9,"team_id":"HK_UNIV_JOSAIDAI","team_name":"城西大","is_ranked":true,"expected_total_sec":39069.8,"expected_total_time":"10:51:10","p10_time":"10:47:39","p90_time":"10:55:05","win_prob_pct":0.0,"top3_prob_pct":0.36,"seed_prob_pct":83.57,"exp_rank":8.63,"actual_so_far_sec":19481,"carry_shift_sec":-9.8},{"rank":10,"team_id":"HK_UNIV_DAITOBUNKA","team_name":"大東文化大","is_ranked":true,"expected_total_sec":39279.1,"expected_total_time":"10:54:39","p10_time":"10:51:09","p90_time":"10:58:30","win_prob_pct":0.0,"top3_prob_pct":0.0,"seed_prob_pct":42.74,"exp_rank":11.51,"actual_so_far_sec":19549,"carry_shift_sec":-20.4},{"rank":11,"team_id":"HK_UNIV_TOKAI","team_name":"東海大","is_ranked":true,"expected_total_sec":39321.9,"expected_total_time":"10:55:22","p10_time":"10:51:54","p90_time":"10:59:13","win_prob_pct":0.0,"top3_prob_pct":0.0,"seed_prob_pct":31.35,"exp_rank":12.16,"actual_so_far_sec":19595,"carry_shift_sec":7.2},{"rank":12,"team_id":"HK_UNIV_NSSU","team_name":"日本体育大","is_ranked":true,"expected_total_sec":39363.0,"expected_total_time":"10:56:03","p10_time":"10:52:30","p90_time":"10:59:57","win_prob_pct":0.0,"top3_prob_pct":0.0,"seed_prob_pct":22.37,"exp_rank":12.81,"actual_so_far_sec":19576,"carry_shift_sec":-72.4},{"rank":13,"team_id":"HK_UNIV_CHUOGAKUIN","team_name":"中央学院大","is_ranked":true,"expected_total_sec":39417.6,"expected_total_time":"10:56:58","p10_time":"10:53:27","p90_time":"11:00:47","win_prob_pct":0.0,"top3_prob_pct":0.0,"seed_prob_pct":11.88,"exp_rank":13.68,"actual_so_far_sec":19633,"carry_shift_sec":-22.7},{"rank":14,"team_id":"HK_UNIV_KANAGAWA","team_name":"神奈川大","is_ranked":true,"expected_total_sec":39419.1,"expected_total_time":"10:56:59","p10_time":"10:53:29","p90_time":"11:00:54","win_prob_pct":0.0,"top3_prob_pct":0.0,"seed_prob_pct":11.82,"exp_rank":13.7,"actual_so_far_sec":19665,"carry_shift_sec":-17.6},{"rank":15,"team_id":"HK_UNIV_TOYO","team_name":"東洋大","is_ranked":true,"expected_total_sec":39423.0,"expected_total_time":"10:57:03","p10_time":"10:53:28","p90_time":"11:00:59","win_prob_pct":0.0,"top3_prob_pct":0.0,"seed_prob_pct":11.64,"exp_rank":13.76,"actual_so_far_sec":19733,"carry_shift_sec":18.6},{"rank":16,"team_id":"HK_UNIV_SENSHU","team_name":"専修大","is_ranked":true,"expected_total_sec":39590.0,"expected_total_time":"10:59:50","p10_time":"10:56:19","p90_time":"11:03:43","win_prob_pct":0.0,"top3_prob_pct":0.0,"seed_prob_pct":0.73,"exp_rank":16.35,"actual_so_far_sec":19755,"carry_shift_sec":18.6},{"rank":17,"team_id":"HK_UNIV_NIHON","team_name":"日本大","is_ranked":true,"expected_total_sec":39594.9,"expected_total_time":"10:59:55","p10_time":"10:56:25","p90_time":"11:03:50","win_prob_pct":0.0,"top3_prob_pct":0.0,"seed_prob_pct":0.57,"exp_rank":16.41,"actual_so_far_sec":19766,"carry_shift_sec":8.0},{"rank":18,"team_id":"HK_UNIV_TOKYO_NODAI","team_name":"東京農業大","is_ranked":true,"expected_total_sec":39618.1,"expected_total_time":"11:00:18","p10_time":"10:56:47","p90_time":"11:04:11","win_prob_pct":0.0,"top3_prob_pct":0.0,"seed_prob_pct":0.4,"exp_rank":16.74,"actual_so_far_sec":19695,"carry_shift_sec":-15.7},{"rank":19,"team_id":"HK_UNIV_HOSEI","team_name":"法政大","is_ranked":true,"expected_total_sec":39654.8,"expected_total_time":"11:00:55","p10_time":"10:57:26","p90_time":"11:04:47","win_prob_pct":0.0,"top3_prob_pct":0.0,"seed_prob_pct":0.12,"exp_rank":17.24,"actual_so_far_sec":19817,"carry_shift_sec":34.1},{"rank":20,"team_id":"HK_UNIV_YAMANASHIGAKUIN","team_name":"山梨学院大","is_ranked":true,"expected_total_sec":39828.9,"expected_total_time":"11:03:49","p10_time":"11:00:14","p90_time":"11:07:44","win_prob_pct":0.0,"top3_prob_pct":0.0,"seed_prob_pct":0.01,"exp_rank":19.03,"actual_so_far_sec":19868,"carry_shift_sec":46.9},{"rank":null,"team_id":"HK_SELECT_KANTO","team_name":"関東学生連合","is_ranked":false,"expected_total_sec":39437.7,"expected_total_time":"10:57:18","p10_time":"10:53:45","p90_time":"11:01:10","win_prob_pct":null,"top3_prob_pct":null,"seed_prob_pct":null,"exp_rank":null,"actual_so_far_sec":19643,"carry_shift_sec":-18.7}],"legs":[{"leg_num":1,"results":[{"team_id":"HK_UNIV_AOYAMAGAKUIN","team_name":"青山学院大","athlete_id":"HKA_0010","athlete_name":"遠藤　大成","leg_sec":3577,"leg_time":"59:37","leg_rank":1,"cumulative_sec":3577,"cumulative_time":"0:59:37","pred_sec":3693.11,"pred_time":"61:33","diff_sec":-116,"status":"OK"},{"team_id":"HK_UNIV_CHUO","team_name":"中央大","athlete_id":"HKA_0072","athlete_name":"藤田　大智","leg_sec":3637,"leg_time":"60:37","leg_rank":2,"cumulative_sec":3637,"cumulative_time":"1:00:37","pred_sec":3651.75,"pred_time":"60:52","diff_sec":-14,"status":"OK"},{"team_id":"HK_UNIV_DAITOBUNKA","team_name":"大東文化大","athlete_id":"HKA_0249","athlete_name":"大濱　逞真","leg_sec":3640,"leg_time":"60:40","leg_rank":3,"cumulative_sec":3640,"cumulative_time":"1:00:40","pred_sec":3715.91,"pred_time":"61:56","diff_sec":-75,"status":"OK"},{"team_id":"HK_UNIV_SOUKA","team_name":"創価大","athlete_id":"HKA_0119","athlete_name":"齊藤　大空","leg_sec":3652,"leg_time":"60:52","leg_rank":4,"cumulative_sec":3652,"cumulative_time":"1:00:52","pred_sec":3694.29,"pred_time":"61:34","diff_sec":-42,"status":"OK"},{"team_id":"HK_UNIV_NSSU","team_name":"日本体育大","athlete_id":"HKA_1958","athlete_name":"星野　愁","leg_sec":3654,"leg_time":"60:54","leg_rank":5,"cumulative_sec":3654,"cumulative_time":"1:00:54","pred_sec":3776.83,"pred_time":"62:57","diff_sec":-122,"status":"OK"},{"team_id":"HK_UNIV_KANAGAWA","team_name":"神奈川大","athlete_id":"HKA_0968","athlete_name":"新妻　昂己","leg_sec":3682,"leg_time":"61:22","leg_rank":6,"cumulative_sec":3682,"cumulative_time":"1:01:22","pred_sec":3753.05,"pred_time":"62:33","diff_sec":-71,"status":"OK"},{"team_id":"HK_SELECT_KANTO","team_name":"関東学生連合","athlete_id":"HKA_0332","athlete_name":"小柴裕士郎","leg_sec":3683,"leg_time":"61:23","leg_rank":7,"cumulative_sec":3683,"cumulative_time":"1:01:23","pred_sec":3742.25,"pred_time":"62:22","diff_sec":-59,"status":"OK"},{"team_id":"HK_UNIV_KOMAZAWA","team_name":"駒澤大","athlete_id":"HKA_0086","athlete_name":"植阪　嶺児","leg_sec":3688,"leg_time":"61:28","leg_rank":8,"cumulative_sec":3688,"cumulative_time":"1:01:28","pred_sec":3677.81,"pred_time":"61:18","diff_sec":10,"status":"OK"},{"team_id":"HK_UNIV_JUNTENDO","team_name":"順天堂大","athlete_id":"HKA_0041","athlete_name":"池間　凛斗","leg_sec":3692,"leg_time":"61:32","leg_rank":9,"cumulative_sec":3692,"cumulative_time":"1:01:32","pred_sec":3694.51,"pred_time":"61:35","diff_sec":-2,"status":"OK"},{"team_id":"HK_UNIV_KOKUGAKUIN","team_name":"國學院大","athlete_id":"HKA_1885","athlete_name":"五十嵐新太","leg_sec":3695,"leg_time":"61:35","leg_rank":10,"cumulative_sec":3695,"cumulative_time":"1:01:35","pred_sec":3676.16,"pred_time":"61:16","diff_sec":18,"status":"OK"},{"team_id":"HK_UNIV_WASEDA","team_name":"早稲田大","athlete_id":"HKA_0951","athlete_name":"本田　桜二郎","leg_sec":3702,"leg_time":"61:42","leg_rank":11,"cumulative_sec":3702,"cumulative_time":"1:01:42","pred_sec":3667.62,"pred_time":"61:08","diff_sec":34,"status":"OK"},{"team_id":"HK_UNIV_NIHON","team_name":"日本大","athlete_id":"HKA_1922","athlete_name":"安濃　佑真","leg_sec":3703,"leg_time":"61:43","leg_rank":12,"cumulative_sec":3703,"cumulative_time":"1:01:43","pred_sec":3768.04,"pred_time":"62:48","diff_sec":-65,"status":"OK"},{"team_id":"HK_UNIV_JOSAIDAI","team_name":"城西大","athlete_id":"HKA_0108","athlete_name":"柴田　侑","leg_sec":3704,"leg_time":"61:44","leg_rank":13,"cumulative_sec":3704,"cumulative_time":"1:01:44","pred_sec":3691.62,"pred_time":"61:32","diff_sec":12,"status":"OK"},{"team_id":"HK_UNIV_TEIKYO","team_name":"帝京大","athlete_id":"HKA_0139","athlete_name":"原　悠太","leg_sec":3710,"leg_time":"61:50","leg_rank":14,"cumulative_sec":3710,"cumulative_time":"1:01:50","pred_sec":3712.28,"pred_time":"61:52","diff_sec":-2,"status":"OK"},{"team_id":"HK_UNIV_TOYO","team_name":"東洋大","athlete_id":"HKA_0833","athlete_name":"世利　雄太","leg_sec":3725,"leg_time":"62:05","leg_rank":15,"cumulative_sec":3725,"cumulative_time":"1:02:05","pred_sec":3741.77,"pred_time":"62:22","diff_sec":-16,"status":"OK"},{"team_id":"HK_UNIV_CHUOGAKUIN","team_name":"中央学院大","athlete_id":"HKA_0184","athlete_name":"林　愛斗","leg_sec":3739,"leg_time":"62:19","leg_rank":16,"cumulative_sec":3739,"cumulative_time":"1:02:19","pred_sec":3743.26,"pred_time":"62:23","diff_sec":-4,"status":"OK"},{"team_id":"HK_UNIV_TOKYO_NODAI","team_name":"東京農業大","athlete_id":"HKA_0214","athlete_name":"栗本　航希","leg_sec":3776,"leg_time":"62:56","leg_rank":17,"cumulative_sec":3776,"cumulative_time":"1:02:56","pred_sec":3743.99,"pred_time":"62:24","diff_sec":32,"status":"OK"},{"team_id":"HK_UNIV_TOKAI","team_name":"東海大","athlete_id":"HKA_0204","athlete_name":"岩根　正悟","leg_sec":3790,"leg_time":"63:10","leg_rank":18,"cumulative_sec":3790,"cumulative_time":"1:03:10","pred_sec":3749.54,"pred_time":"62:30","diff_sec":40,"status":"OK"},{"team_id":"HK_UNIV_SENSHU","team_name":"専修大","athlete_id":"HKA_0841","athlete_name":"西岳　政宗","leg_sec":3829,"leg_time":"63:49","leg_rank":19,"cumulative_sec":3829,"cumulative_time":"1:03:49","pred_sec":3747.37,"pred_time":"62:27","diff_sec":81,"status":"OK"},{"team_id":"HK_UNIV_HOSEI","team_name":"法政大","athlete_id":"HKA_1963","athlete_name":"岩上　貴徳","leg_sec":3840,"leg_time":"64:00","leg_rank":20,"cumulative_sec":3840,"cumulative_time":"1:04:00","pred_sec":3752.28,"pred_time":"62:32","diff_sec":87,"status":"OK"},{"team_id":"HK_UNIV_YAMANASHIGAKUIN","team_name":"山梨学院大","athlete_id":"HKA_0239","athlete_name":"高橋　楓河","leg_sec":3875,"leg_time":"64:35","leg_rank":21,"cumulative_sec":3875,"cumulative_time":"1:04:35","pred_sec":3762.93,"pred_time":"62:43","diff_sec":112,"status":"OK"}]},{"leg_num":2,"results":[{"team_id":"HK_UNIV_CHUO","team_name":"中央大","athlete_id":"HKA_0075","athlete_name":"佐藤　大介","leg_sec":3878,"leg_time":"64:38","leg_rank":1,"cumulative_sec":7515,"cumulative_time":"2:05:15","pred_sec":3994.69,"pred_time":"66:35","diff_sec":-116,"status":"OK"},{"team_id":"HK_UNIV_JUNTENDO","team_name":"順天堂大","athlete_id":"HKA_0040","athlete_name":"吉岡　大翔","leg_sec":3894,"leg_time":"64:54","leg_rank":2,"cumulative_sec":7586,"cumulative_time":"2:06:26","pred_sec":4011.45,"pred_time":"66:51","diff_sec":-117,"status":"OK"},{"team_id":"HK_UNIV_YAMANASHIGAKUIN","team_name":"山梨学院大","athlete_id":"HKA_0234","athlete_name":"ブライアン　キピエゴ","leg_sec":3929,"leg_time":"65:29","leg_rank":3,"cumulative_sec":7804,"cumulative_time":"2:10:04","pred_sec":4006.04,"pred_time":"66:46","diff_sec":-77,"status":"OK"},{"team_id":"HK_UNIV_KOMAZAWA","team_name":"駒澤大","athlete_id":"HKA_0091","athlete_name":"桑田　駿介","leg_sec":3943,"leg_time":"65:43","leg_rank":4,"cumulative_sec":7631,"cumulative_time":"2:07:11","pred_sec":3966.01,"pred_time":"66:06","diff_sec":-23,"status":"OK"},{"team_id":"HK_UNIV_KOKUGAKUIN","team_name":"國學院大","athlete_id":"HKA_0024","athlete_name":"野中　恒亨","leg_sec":3960,"leg_time":"66:00","leg_rank":5,"cumulative_sec":7655,"cumulative_time":"2:07:35","pred_sec":3963.77,"pred_time":"66:04","diff_sec":-3,"status":"OK"},{"team_id":"HK_UNIV_SENSHU","team_name":"専修大","athlete_id":"HKA_0425","athlete_name":"ダンカン　マイナ","leg_sec":3980,"leg_time":"66:20","leg_rank":6,"cumulative_sec":7809,"cumulative_time":"2:10:09","pred_sec":4035.45,"pred_time":"67:15","diff_sec":-55,"status":"OK"},{"team_id":"HK_UNIV_JOSAIDAI","team_name":"城西大","athlete_id":"HKA_0947","athlete_name":"ルト　アロン","leg_sec":3984,"leg_time":"66:24","leg_rank":7,"cumulative_sec":7688,"cumulative_time":"2:08:08","pred_sec":4013.88,"pred_time":"66:54","diff_sec":-29,"status":"OK"},{"team_id":"HK_UNIV_TOKYO_NODAI","team_name":"東京農業大","athlete_id":"HKA_0215","athlete_name":"前田　和摩","leg_sec":3992,"leg_time":"66:32","leg_rank":8,"cumulative_sec":7768,"cumulative_time":"2:09:28","pred_sec":4034.4,"pred_time":"67:14","diff_sec":-42,"status":"OK"},{"team_id":"HK_UNIV_TEIKYO","team_name":"帝京大","athlete_id":"HKA_0949","athlete_name":"松尾　航希","leg_sec":3999,"leg_time":"66:39","leg_rank":9,"cumulative_sec":7709,"cumulative_time":"2:08:29","pred_sec":4021.92,"pred_time":"67:02","diff_sec":-22,"status":"OK"},{"team_id":"HK_UNIV_HOSEI","team_name":"法政大","athlete_id":"HKA_0860","athlete_name":"田井中悠成","leg_sec":4013,"leg_time":"66:53","leg_rank":10,"cumulative_sec":7853,"cumulative_time":"2:10:53","pred_sec":4083.77,"pred_time":"68:04","diff_sec":-70,"status":"OK"},{"team_id":"HK_UNIV_AOYAMAGAKUIN","team_name":"青山学院大","athlete_id":"HKA_0009","athlete_name":"飯田　翔大","leg_sec":4015,"leg_time":"66:55","leg_rank":11,"cumulative_sec":7592,"cumulative_time":"2:06:32","pred_sec":3977.12,"pred_time":"66:17","diff_sec":37,"status":"OK"},{"team_id":"HK_UNIV_SOUKA","team_name":"創価大","athlete_id":"HKA_0121","athlete_name":"スティーブン　ムチーニ","leg_sec":4030,"leg_time":"67:10","leg_rank":12,"cumulative_sec":7682,"cumulative_time":"2:08:02","pred_sec":3961.83,"pred_time":"66:02","diff_sec":68,"status":"OK"},{"team_id":"HK_UNIV_TOYO","team_name":"東洋大","athlete_id":"HKA_0173","athlete_name":"宮崎　優","leg_sec":4031,"leg_time":"67:11","leg_rank":13,"cumulative_sec":7756,"cumulative_time":"2:09:16","pred_sec":4056.59,"pred_time":"67:37","diff_sec":-25,"status":"OK"},{"team_id":"HK_UNIV_WASEDA","team_name":"早稲田大","athlete_id":"HKA_0965","athlete_name":"増子　陽太","leg_sec":4039,"leg_time":"67:19","leg_rank":14,"cumulative_sec":7741,"cumulative_time":"2:09:01","pred_sec":3980.05,"pred_time":"66:20","diff_sec":58,"status":"OK"},{"team_id":"HK_UNIV_CHUOGAKUIN","team_name":"中央学院大","athlete_id":"HKA_0183","athlete_name":"市川　大世","leg_sec":4053,"leg_time":"67:33","leg_rank":15,"cumulative_sec":7792,"cumulative_time":"2:09:52","pred_sec":4087.8,"pred_time":"68:08","diff_sec":-34,"status":"OK"},{"team_id":"HK_UNIV_KANAGAWA","team_name":"神奈川大","athlete_id":"HKA_0269","athlete_name":"上田　航大","leg_sec":4055,"leg_time":"67:35","leg_rank":16,"cumulative_sec":7737,"cumulative_time":"2:08:57","pred_sec":4080.81,"pred_time":"68:01","diff_sec":-25,"status":"OK"},{"team_id":"HK_UNIV_DAITOBUNKA","team_name":"大東文化大","athlete_id":"HKA_0247","athlete_name":"棟方　一楽","leg_sec":4067,"leg_time":"67:47","leg_rank":17,"cumulative_sec":7707,"cumulative_time":"2:08:27","pred_sec":4067.73,"pred_time":"67:48","diff_sec":0,"status":"OK"},{"team_id":"HK_SELECT_KANTO","team_name":"関東学生連合","athlete_id":"HKA_0299","athlete_name":"佐野　颯人","leg_sec":4077,"leg_time":"67:57","leg_rank":18,"cumulative_sec":7760,"cumulative_time":"2:09:20","pred_sec":4077.28,"pred_time":"67:57","diff_sec":0,"status":"OK"},{"team_id":"HK_UNIV_NSSU","team_name":"日本体育大","athlete_id":"HKA_0280","athlete_name":"𠮷田　黎大","leg_sec":4085,"leg_time":"68:05","leg_rank":19,"cumulative_sec":7739,"cumulative_time":"2:08:59","pred_sec":4113.8,"pred_time":"68:34","diff_sec":-28,"status":"OK"},{"team_id":"HK_UNIV_NIHON","team_name":"日本大","athlete_id":"HKA_0950","athlete_name":"首藤　海翔","leg_sec":4112,"leg_time":"68:32","leg_rank":20,"cumulative_sec":7815,"cumulative_time":"2:10:15","pred_sec":4087.23,"pred_time":"68:07","diff_sec":24,"status":"OK"},{"team_id":"HK_UNIV_TOKAI","team_name":"東海大","athlete_id":"HKA_1936","athlete_name":"近藤　寿樹","leg_sec":4135,"leg_time":"68:55","leg_rank":21,"cumulative_sec":7925,"cumulative_time":"2:12:05","pred_sec":4050.42,"pred_time":"67:30","diff_sec":84,"status":"OK"}]},{"leg_num":3,"results":[{"team_id":"HK_UNIV_TEIKYO","team_name":"帝京大","athlete_id":"HKA_0137","athlete_name":"楠岡　由浩","leg_sec":3661,"leg_time":"61:01","leg_rank":1,"cumulative_sec":11370,"cumulative_time":"3:09:30","pred_sec":3704.01,"pred_time":"61:44","diff_sec":-43,"status":"OK"},{"team_id":"HK_UNIV_CHUO","team_name":"中央大","athlete_id":"HKA_0073","athlete_name":"本間　颯","leg_sec":3671,"leg_time":"61:11","leg_rank":2,"cumulative_sec":11186,"cumulative_time":"3:06:26","pred_sec":3667.37,"pred_time":"61:07","diff_sec":3,"status":"OK"},{"team_id":"HK_UNIV_SENSHU","team_name":"専修大","athlete_id":"HKA_0296","athlete_name":"上山　詩樹","leg_sec":3676,"leg_time":"61:16","leg_rank":3,"cumulative_sec":11485,"cumulative_time":"3:11:25","pred_sec":3773.04,"pred_time":"62:53","diff_sec":-97,"status":"OK"},{"team_id":"HK_UNIV_TOKAI","team_name":"東海大","athlete_id":"HKA_0208","athlete_name":"松山　優太","leg_sec":3677,"leg_time":"61:17","leg_rank":4,"cumulative_sec":11602,"cumulative_time":"3:13:22","pred_sec":3764.27,"pred_time":"62:44","diff_sec":-87,"status":"OK"},{"team_id":"HK_UNIV_SOUKA","team_name":"創価大","athlete_id":"HKA_0117","athlete_name":"織橋　巧","leg_sec":3685,"leg_time":"61:25","leg_rank":5,"cumulative_sec":11367,"cumulative_time":"3:09:27","pred_sec":3712.55,"pred_time":"61:53","diff_sec":-27,"status":"OK"},{"team_id":"HK_UNIV_JUNTENDO","team_name":"順天堂大","athlete_id":"HKA_0048","athlete_name":"井上　朋哉","leg_sec":3690,"leg_time":"61:30","leg_rank":6,"cumulative_sec":11276,"cumulative_time":"3:07:56","pred_sec":3715.55,"pred_time":"61:56","diff_sec":-25,"status":"OK"},{"team_id":"HK_UNIV_WASEDA","team_name":"早稲田大","athlete_id":"HKA_0952","athlete_name":"新妻　遼己","leg_sec":3698,"leg_time":"61:38","leg_rank":7,"cumulative_sec":11439,"cumulative_time":"3:10:39","pred_sec":3706.37,"pred_time":"61:46","diff_sec":-8,"status":"OK"},{"team_id":"HK_UNIV_AOYAMAGAKUIN","team_name":"青山学院大","athlete_id":"HKA_0344","athlete_name":"黒田　然","leg_sec":3708,"leg_time":"61:48","leg_rank":8,"cumulative_sec":11300,"cumulative_time":"3:08:20","pred_sec":3680.77,"pred_time":"61:21","diff_sec":27,"status":"OK"},{"team_id":"HK_UNIV_KOKUGAKUIN","team_name":"國學院大","athlete_id":"HKA_0026","athlete_name":"浅野　結太","leg_sec":3726,"leg_time":"62:06","leg_rank":9,"cumulative_sec":11381,"cumulative_time":"3:09:41","pred_sec":3693.7,"pred_time":"61:34","diff_sec":32,"status":"OK"},{"team_id":"HK_UNIV_CHUOGAKUIN","team_name":"中央学院大","athlete_id":"HKA_0410","athlete_name":"日数谷隼人","leg_sec":3732,"leg_time":"62:12","leg_rank":10,"cumulative_sec":11524,"cumulative_time":"3:12:04","pred_sec":3784.42,"pred_time":"63:04","diff_sec":-52,"status":"OK"},{"team_id":"HK_UNIV_DAITOBUNKA","team_name":"大東文化大","athlete_id":"HKA_0254","athlete_name":"菅﨑　大翔","leg_sec":3732,"leg_time":"62:12","leg_rank":10,"cumulative_sec":11439,"cumulative_time":"3:10:39","pred_sec":3775.01,"pred_time":"62:55","diff_sec":-43,"status":"OK"},{"team_id":"HK_UNIV_TOYO","team_name":"東洋大","athlete_id":"HKA_0832","athlete_name":"生天目　温","leg_sec":3739,"leg_time":"62:19","leg_rank":12,"cumulative_sec":11495,"cumulative_time":"3:11:35","pred_sec":3768.24,"pred_time":"62:48","diff_sec":-29,"status":"OK"},{"team_id":"HK_UNIV_TOKYO_NODAI","team_name":"東京農業大","athlete_id":"HKA_0221","athlete_name":"菅原　匠人","leg_sec":3779,"leg_time":"62:59","leg_rank":13,"cumulative_sec":11547,"cumulative_time":"3:12:27","pred_sec":3803.96,"pred_time":"63:24","diff_sec":-24,"status":"OK"},{"team_id":"HK_UNIV_HOSEI","team_name":"法政大","athlete_id":"HKA_0862","athlete_name":"青手木陽太","leg_sec":3782,"leg_time":"63:02","leg_rank":14,"cumulative_sec":11635,"cumulative_time":"3:13:55","pred_sec":3774.9,"pred_time":"62:55","diff_sec":7,"status":"OK"},{"team_id":"HK_SELECT_KANTO","team_name":"関東学生連合","athlete_id":"HKA_0887","athlete_name":"阿部　宥人","leg_sec":3792,"leg_time":"63:12","leg_rank":15,"cumulative_sec":11552,"cumulative_time":"3:12:32","pred_sec":3774.26,"pred_time":"62:54","diff_sec":17,"status":"OK"},{"team_id":"HK_UNIV_KANAGAWA","team_name":"神奈川大","athlete_id":"HKA_0264","athlete_name":"新妻　玲旺","leg_sec":3795,"leg_time":"63:15","leg_rank":16,"cumulative_sec":11532,"cumulative_time":"3:12:12","pred_sec":3772.16,"pred_time":"62:52","diff_sec":22,"status":"OK"},{"team_id":"HK_UNIV_NSSU","team_name":"日本体育大","athlete_id":"HKA_0284","athlete_name":"樋村　銀河","leg_sec":3805,"leg_time":"63:25","leg_rank":17,"cumulative_sec":11544,"cumulative_time":"3:12:24","pred_sec":3806.62,"pred_time":"63:27","diff_sec":-1,"status":"OK"},{"team_id":"HK_UNIV_JOSAIDAI","team_name":"城西大","athlete_id":"HKA_1907","athlete_name":"藤本　陸","leg_sec":3813,"leg_time":"63:33","leg_rank":18,"cumulative_sec":11501,"cumulative_time":"3:11:41","pred_sec":3760.43,"pred_time":"62:40","diff_sec":52,"status":"OK"},{"team_id":"HK_UNIV_NIHON","team_name":"日本大","athlete_id":"HKA_0158","athlete_name":"長澤　辰朗","leg_sec":3814,"leg_time":"63:34","leg_rank":19,"cumulative_sec":11629,"cumulative_time":"3:13:49","pred_sec":3769.74,"pred_time":"62:50","diff_sec":44,"status":"OK"},{"team_id":"HK_UNIV_KOMAZAWA","team_name":"駒澤大","athlete_id":"HKA_0094","athlete_name":"谷中　晴","leg_sec":3819,"leg_time":"63:39","leg_rank":20,"cumulative_sec":11450,"cumulative_time":"3:10:50","pred_sec":3686.42,"pred_time":"61:26","diff_sec":132,"status":"OK"},{"team_id":"HK_UNIV_YAMANASHIGAKUIN","team_name":"山梨学院大","athlete_id":"HKA_0229","athlete_name":"占部　大和","leg_sec":3826,"leg_time":"63:46","leg_rank":21,"cumulative_sec":11630,"cumulative_time":"3:13:50","pred_sec":3775.28,"pred_time":"62:55","diff_sec":50,"status":"OK"}]},{"leg_num":4,"results":[{"team_id":"HK_UNIV_WASEDA","team_name":"早稲田大","athlete_id":"HKA_0062","athlete_name":"鈴木　琉胤","leg_sec":3560,"leg_time":"59:20","leg_rank":1,"cumulative_sec":14999,"cumulative_time":"4:09:59","pred_sec":3640.4,"pred_time":"60:40","diff_sec":-80,"status":"OK"},{"team_id":"HK_UNIV_CHUO","team_name":"中央大","athlete_id":"HKA_0074","athlete_name":"岡田　開成","leg_sec":3631,"leg_time":"60:31","leg_rank":2,"cumulative_sec":14817,"cumulative_time":"4:06:57","pred_sec":3650.35,"pred_time":"60:50","diff_sec":-19,"status":"OK"},{"team_id":"HK_UNIV_AOYAMAGAKUIN","team_name":"青山学院大","athlete_id":"HKA_0008","athlete_name":"平松　享祐","leg_sec":3653,"leg_time":"60:53","leg_rank":3,"cumulative_sec":14953,"cumulative_time":"4:09:13","pred_sec":3649.79,"pred_time":"60:50","diff_sec":3,"status":"OK"},{"team_id":"HK_UNIV_KOMAZAWA","team_name":"駒澤大","athlete_id":"HKA_1900","athlete_name":"小松　聖","leg_sec":3694,"leg_time":"61:34","leg_rank":4,"cumulative_sec":15144,"cumulative_time":"4:12:24","pred_sec":3687.42,"pred_time":"61:27","diff_sec":6,"status":"OK"},{"team_id":"HK_UNIV_TEIKYO","team_name":"帝京大","athlete_id":"HKA_0138","athlete_name":"谷口　颯太","leg_sec":3701,"leg_time":"61:41","leg_rank":5,"cumulative_sec":15071,"cumulative_time":"4:11:11","pred_sec":3727.25,"pred_time":"62:07","diff_sec":-26,"status":"OK"},{"team_id":"HK_UNIV_SOUKA","team_name":"創価大","athlete_id":"HKA_0945","athlete_name":"村上　遵世","leg_sec":3704,"leg_time":"61:44","leg_rank":6,"cumulative_sec":15071,"cumulative_time":"4:11:11","pred_sec":3703.61,"pred_time":"61:44","diff_sec":0,"status":"OK"},{"team_id":"HK_UNIV_KOKUGAKUIN","team_name":"國學院大","athlete_id":"HKA_0022","athlete_name":"辻原　輝","leg_sec":3706,"leg_time":"61:46","leg_rank":7,"cumulative_sec":15087,"cumulative_time":"4:11:27","pred_sec":3645.09,"pred_time":"60:45","diff_sec":60,"status":"OK"},{"team_id":"HK_UNIV_JOSAIDAI","team_name":"城西大","athlete_id":"HKA_0107","athlete_name":"熊井　志岳","leg_sec":3715,"leg_time":"61:55","leg_rank":8,"cumulative_sec":15216,"cumulative_time":"4:13:36","pred_sec":3751.77,"pred_time":"62:32","diff_sec":-36,"status":"OK"},{"team_id":"HK_SELECT_KANTO","team_name":"関東学生連合","athlete_id":"HKA_1967","athlete_name":"木村　楓斗","leg_sec":3725,"leg_time":"62:05","leg_rank":9,"cumulative_sec":15277,"cumulative_time":"4:14:37","pred_sec":3779.76,"pred_time":"63:00","diff_sec":-54,"status":"OK"},{"team_id":"HK_UNIV_TOKAI","team_name":"東海大","athlete_id":"HKA_0202","athlete_name":"南坂　柚汰","leg_sec":3741,"leg_time":"62:21","leg_rank":10,"cumulative_sec":15343,"cumulative_time":"4:15:43","pred_sec":3720.34,"pred_time":"62:00","diff_sec":20,"status":"OK"},{"team_id":"HK_UNIV_DAITOBUNKA","team_name":"大東文化大","athlete_id":"HKA_0252","athlete_name":"松浦　輝仁","leg_sec":3744,"leg_time":"62:24","leg_rank":11,"cumulative_sec":15183,"cumulative_time":"4:13:03","pred_sec":3741.8,"pred_time":"62:22","diff_sec":2,"status":"OK"},{"team_id":"HK_UNIV_NSSU","team_name":"日本体育大","athlete_id":"HKA_0287","athlete_name":"水津　勇人","leg_sec":3746,"leg_time":"62:26","leg_rank":12,"cumulative_sec":15290,"cumulative_time":"4:14:50","pred_sec":3808.64,"pred_time":"63:29","diff_sec":-62,"status":"OK"},{"team_id":"HK_UNIV_NIHON","team_name":"日本大","athlete_id":"HKA_1923","athlete_name":"奥村　櫂陸","leg_sec":3780,"leg_time":"63:00","leg_rank":13,"cumulative_sec":15409,"cumulative_time":"4:16:49","pred_sec":3786.4,"pred_time":"63:06","diff_sec":-6,"status":"OK"},{"team_id":"HK_UNIV_KANAGAWA","team_name":"神奈川大","athlete_id":"HKA_1952","athlete_name":"牛嶋　勇斗","leg_sec":3780,"leg_time":"63:00","leg_rank":13,"cumulative_sec":15312,"cumulative_time":"4:15:12","pred_sec":3795.04,"pred_time":"63:15","diff_sec":-15,"status":"OK"},{"team_id":"HK_UNIV_JUNTENDO","team_name":"順天堂大","athlete_id":"HKA_1889","athlete_name":"大下　智矢","leg_sec":3804,"leg_time":"63:24","leg_rank":15,"cumulative_sec":15080,"cumulative_time":"4:11:20","pred_sec":3725.56,"pred_time":"62:06","diff_sec":78,"status":"OK"},{"team_id":"HK_UNIV_TOYO","team_name":"東洋大","athlete_id":"HKA_0175","athlete_name":"小野　真和","leg_sec":3806,"leg_time":"63:26","leg_rank":16,"cumulative_sec":15301,"cumulative_time":"4:15:01","pred_sec":3764.11,"pred_time":"62:44","diff_sec":41,"status":"OK"},{"team_id":"HK_UNIV_TOKYO_NODAI","team_name":"東京農業大","athlete_id":"HKA_0217","athlete_name":"生田鼓太郎","leg_sec":3808,"leg_time":"63:28","leg_rank":17,"cumulative_sec":15355,"cumulative_time":"4:15:55","pred_sec":3808.09,"pred_time":"63:28","diff_sec":0,"status":"OK"},{"team_id":"HK_UNIV_YAMANASHIGAKUIN","team_name":"山梨学院大","athlete_id":"HKA_0236","athlete_name":"和田　瑛登","leg_sec":3814,"leg_time":"63:34","leg_rank":18,"cumulative_sec":15444,"cumulative_time":"4:17:24","pred_sec":3764.62,"pred_time":"62:45","diff_sec":49,"status":"OK"},{"team_id":"HK_UNIV_SENSHU","team_name":"専修大","athlete_id":"HKA_0839","athlete_name":"向田　泰誠","leg_sec":3815,"leg_time":"63:35","leg_rank":19,"cumulative_sec":15300,"cumulative_time":"4:15:00","pred_sec":3773.4,"pred_time":"62:53","diff_sec":41,"status":"OK"},{"team_id":"HK_UNIV_HOSEI","team_name":"法政大","athlete_id":"HKA_0469","athlete_name":"福田　大馳","leg_sec":3816,"leg_time":"63:36","leg_rank":20,"cumulative_sec":15451,"cumulative_time":"4:17:31","pred_sec":3782.8,"pred_time":"63:03","diff_sec":33,"status":"OK"},{"team_id":"HK_UNIV_CHUOGAKUIN","team_name":"中央学院大","athlete_id":"HKA_0192","athlete_name":"小川　優晴","leg_sec":3840,"leg_time":"64:00","leg_rank":21,"cumulative_sec":15364,"cumulative_time":"4:16:04","pred_sec":3782.8,"pred_time":"63:03","diff_sec":57,"status":"OK"}]},{"leg_num":5,"results":[{"team_id":"HK_UNIV_AOYAMAGAKUIN","team_name":"青山学院大","athlete_id":"HKA_1882","athlete_name":"古川　陽樹","leg_sec":4178,"leg_time":"69:38","leg_rank":1,"cumulative_sec":19131,"cumulative_time":"5:18:51","pred_sec":4261.63,"pred_time":"71:02","diff_sec":-83,"status":"OK"},{"team_id":"HK_UNIV_KOMAZAWA","team_name":"駒澤大","athlete_id":"HKA_0090","athlete_name":"安原　海晴","leg_sec":4205,"leg_time":"70:05","leg_rank":2,"cumulative_sec":19349,"cumulative_time":"5:22:29","pred_sec":4257.3,"pred_time":"70:57","diff_sec":-52,"status":"OK"},{"team_id":"HK_UNIV_TOKAI","team_name":"東海大","athlete_id":"HKA_0200","athlete_name":"永本　脩","leg_sec":4252,"leg_time":"70:52","leg_rank":3,"cumulative_sec":19595,"cumulative_time":"5:26:35","pred_sec":4316.24,"pred_time":"71:56","diff_sec":-64,"status":"OK"},{"team_id":"HK_UNIV_TEIKYO","team_name":"帝京大","athlete_id":"HKA_0134","athlete_name":"浅川　侑大","leg_sec":4255,"leg_time":"70:55","leg_rank":4,"cumulative_sec":19326,"cumulative_time":"5:22:06","pred_sec":4290.31,"pred_time":"71:30","diff_sec":-35,"status":"OK"},{"team_id":"HK_UNIV_KOKUGAKUIN","team_name":"國學院大","athlete_id":"HKA_0031","athlete_name":"髙石　樹","leg_sec":4259,"leg_time":"70:59","leg_rank":5,"cumulative_sec":19346,"cumulative_time":"5:22:26","pred_sec":4222.39,"pred_time":"70:22","diff_sec":36,"status":"OK"},{"team_id":"HK_UNIV_WASEDA","team_name":"早稲田大","athlete_id":"HKA_0053","athlete_name":"工藤　慎作","leg_sec":4260,"leg_time":"71:00","leg_rank":6,"cumulative_sec":19259,"cumulative_time":"5:20:59","pred_sec":4203.47,"pred_time":"70:03","diff_sec":56,"status":"OK"},{"team_id":"HK_UNIV_JOSAIDAI","team_name":"城西大","athlete_id":"HKA_0112","athlete_name":"村木　風舞","leg_sec":4265,"leg_time":"71:05","leg_rank":7,"cumulative_sec":19481,"cumulative_time":"5:24:41","pred_sec":4339.12,"pred_time":"72:19","diff_sec":-74,"status":"OK"},{"team_id":"HK_UNIV_CHUOGAKUIN","team_name":"中央学院大","athlete_id":"HKA_0191","athlete_name":"米田　昂太","leg_sec":4269,"leg_time":"71:09","leg_rank":8,"cumulative_sec":19633,"cumulative_time":"5:27:13","pred_sec":4363.45,"pred_time":"72:43","diff_sec":-94,"status":"OK"},{"team_id":"HK_UNIV_CHUO","team_name":"中央大","athlete_id":"HKA_0071","athlete_name":"柴田　大地","leg_sec":4275,"leg_time":"71:15","leg_rank":9,"cumulative_sec":19092,"cumulative_time":"5:18:12","pred_sec":4264.01,"pred_time":"71:04","diff_sec":10,"status":"OK"},{"team_id":"HK_UNIV_NSSU","team_name":"日本体育大","athlete_id":"HKA_0857","athlete_name":"大島　脩太","leg_sec":4286,"leg_time":"71:26","leg_rank":10,"cumulative_sec":19576,"cumulative_time":"5:26:16","pred_sec":4403.52,"pred_time":"73:24","diff_sec":-117,"status":"OK"},{"team_id":"HK_UNIV_SOUKA","team_name":"創価大","athlete_id":"HKA_0385","athlete_name":"齋藤　一筋","leg_sec":4286,"leg_time":"71:26","leg_rank":10,"cumulative_sec":19357,"cumulative_time":"5:22:37","pred_sec":4322.12,"pred_time":"72:02","diff_sec":-36,"status":"OK"},{"team_id":"HK_UNIV_TOKYO_NODAI","team_name":"東京農業大","athlete_id":"HKA_1941","athlete_name":"渡邉　輝翔","leg_sec":4340,"leg_time":"72:20","leg_rank":12,"cumulative_sec":19695,"cumulative_time":"5:28:15","pred_sec":4404.67,"pred_time":"73:25","diff_sec":-64,"status":"OK"},{"team_id":"HK_UNIV_KANAGAWA","team_name":"神奈川大","athlete_id":"HKA_0267","athlete_name":"三原　涼雅","leg_sec":4353,"leg_time":"72:33","leg_rank":13,"cumulative_sec":19665,"cumulative_time":"5:27:45","pred_sec":4371.89,"pred_time":"72:52","diff_sec":-18,"status":"OK"},{"team_id":"HK_UNIV_NIHON","team_name":"日本大","athlete_id":"HKA_0160","athlete_name":"後藤　玄樹","leg_sec":4357,"leg_time":"72:37","leg_rank":14,"cumulative_sec":19766,"cumulative_time":"5:29:26","pred_sec":4357.04,"pred_time":"72:37","diff_sec":0,"status":"OK"},{"team_id":"HK_UNIV_JUNTENDO","team_name":"順天堂大","athlete_id":"HKA_0039","athlete_name":"村松　翼","leg_sec":4366,"leg_time":"72:46","leg_rank":15,"cumulative_sec":19446,"cumulative_time":"5:24:06","pred_sec":4324.53,"pred_time":"72:05","diff_sec":41,"status":"OK"},{"team_id":"HK_SELECT_KANTO","team_name":"関東学生連合","athlete_id":"HKA_0915","athlete_name":"小林　晴琉","leg_sec":4366,"leg_time":"72:46","leg_rank":15,"cumulative_sec":19643,"cumulative_time":"5:27:23","pred_sec":4381.96,"pred_time":"73:02","diff_sec":-15,"status":"OK"},{"team_id":"HK_UNIV_HOSEI","team_name":"法政大","athlete_id":"HKA_0467","athlete_name":"野田　晶斗","leg_sec":4366,"leg_time":"72:46","leg_rank":15,"cumulative_sec":19817,"cumulative_time":"5:30:17","pred_sec":4318.47,"pred_time":"71:58","diff_sec":47,"status":"OK"},{"team_id":"HK_UNIV_DAITOBUNKA","team_name":"大東文化大","athlete_id":"HKA_0253","athlete_name":"上田　翔大","leg_sec":4366,"leg_time":"72:46","leg_rank":15,"cumulative_sec":19549,"cumulative_time":"5:25:49","pred_sec":4367.82,"pred_time":"72:48","diff_sec":-1,"status":"OK"},{"team_id":"HK_UNIV_YAMANASHIGAKUIN","team_name":"山梨学院大","athlete_id":"HKA_1945","athlete_name":"丹野　和馬","leg_sec":4424,"leg_time":"73:44","leg_rank":19,"cumulative_sec":19868,"cumulative_time":"5:31:08","pred_sec":4401.47,"pred_time":"73:21","diff_sec":22,"status":"OK"},{"team_id":"HK_UNIV_TOYO","team_name":"東洋大","athlete_id":"HKA_0171","athlete_name":"陳内　紫音","leg_sec":4432,"leg_time":"73:52","leg_rank":20,"cumulative_sec":19733,"cumulative_time":"5:28:53","pred_sec":4361.41,"pred_time":"72:41","diff_sec":70,"status":"OK"},{"team_id":"HK_UNIV_SENSHU","team_name":"専修大","athlete_id":"HKA_0843","athlete_name":"平松　龍青","leg_sec":4455,"leg_time":"74:15","leg_rank":21,"cumulative_sec":19755,"cumulative_time":"5:29:15","pred_sec":4384.48,"pred_time":"73:04","diff_sec":70,"status":"OK"}]}]}</script>
+<script>
+(function(){
+'use strict';
+var URL_='data.json',EVERY=60000,TIMEOUT=15000,KEY='hakone-live-last';
+var $=function(i){return document.getElementById(i)};
+var S={data:null,raw:'',mode:'',tab:null,leg:null,follow:true,team:null,busy:false,pushed:false,race:'girls'};
+var STAGE={PRE_16_ENTRY:'16名エントリー時点',PRE_16_ENTRY_1210:'16名エントリー時点',LEG_ENTRY_1229:'区間エントリー反映',DAY1_MORNING_0102:'1/2朝の変更反映',DAY2_MORNING_0103:'1/3朝の変更反映'};
+var KM=[21.3,23.1,21.4,20.9,20.8,20.8,21.3,21.4,23.1,23.0];
+
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function or(v){return v==null||v===''?'—':esc(v)}
+function num(v){return typeof v==='number'&&isFinite(v)}
+function done(){return Math.max(0,Math.min(totLegs(),Number(S.data.meta.legs_done)||0))}
+function totLegs(){return (S.data&&S.data.legs&&S.data.legs.length)||10}
+function list(k){return Array.isArray(S.data[k])?S.data[k]:[]}
+function results(n){var l=list('legs').filter(function(x){return x.leg_num===n})[0];return l&&Array.isArray(l.results)?l.results:[]}
+function same(a,b){return a.team_id&&b.team_id?a.team_id===b.team_id:a.team_name===b.team_name}
+function find(arr,t){return arr.filter(function(x){return same(x,t)})[0]}
+function bad(r){return !!(r&&r.status&&r.status!=='OK'&&r.status!=='PRED')}
+function word(s){return{DNF:'途中棄権',DSQ:'失格',DNS:'欠場'}[s]||s}
+function outOf(t){for(var n=1;n<=10;n++){var r=find(results(n),t);if(bad(r))return{leg:n,text:word(r.status)}}return bad(t)?{leg:null,text:word(t.status)}:null}
+function isUnion(t){return t.team_id==='HK_SELECT_KANTO'||/学生連合/.test(t.team_name||'')}
+function tag(t){var o=outOf(t);if(o)return '<span class="tag out">'+(o.leg?o.leg+'区で':'')+esc(o.text)+'</span>';
+ return isUnion(t)?'<span class="tag">オープン参加</span>':t.is_ranked===false?'<span class="tag">順位対象外</span>':''}
+function rank(t){return t.is_ranked===false||t.rank==null?'—':esc(t.rank)}
+function diff(d){if(!num(d))return '<span class="diff">—</span>';var r=Math.round(d);
+ return '<span class="diff '+(r<0?'fast':r>0?'slow':'')+'">'+(r<0?'−':r>0?'+':'±')+Math.abs(r)+'秒</span>'}
+function pct(p){if(!num(p))return '—';var r=Math.round(p);if(done()<10){if(r<=0)return '1%未満';if(r>=100)return '99%以上'}return r+'%'}
+function probs(t){return '<span class="probs">'+[['優勝','win_prob_pct'],['3位以内','top3_prob_pct'],['シード','seed_prob_pct']].map(function(x){var v=t[x[1]];
+ return '<span class="p">'+x[0]+'<b>'+pct(v)+'</b><span class="trk"><i style="width:'+(num(v)?Math.max(0,Math.min(100,v)):0)+'%"></i></span></span>'}).join('')+'</span>'}
+function li(t,inner){return '<li class="'+(t.is_ranked===false?'open':'')+'"><button class="row" data-team="'+esc(t.team_id||t.team_name)+'">'+inner+'</button></li>'}
+
+function clock(iso){var d=new Date(iso);if(isNaN(d))return null;
+ var f={};new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(function(p){f[p.type]=p.value});
+ return{t:f.hour+':'+f.minute,d:f.month+'/'+f.day,ms:d.getTime()}}
+function age(c){var m=Math.floor((Date.now()-c.ms)/60000);return m<0?'':m<1?'1分以内':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間'+(m%60)+'分前':Math.floor(m/1440)+'日前'}
+
+function course(){
+ var km=(S.data.meta&&S.data.meta.leg_km)||[],all=km.reduce(function(a,b){return a+b},0)||1,x=0,n=done(),px=0,ticks='';
+ km.forEach(function(k,i){x+=k/all*1000;if(i<n)px=x;if(i<km.length-1)ticks+='<path d="M'+x.toFixed(1)+' 44V60" stroke="var(--pine)" stroke-width="3" vector-effect="non-scaling-stroke"/>'});
+ $('course').innerHTML='<defs><clipPath id="c"><rect width="'+px.toFixed(1)+'" height="60"/></clipPath></defs>'
+ +'<path d="M0 52L1000 52" stroke="var(--line)" stroke-width="10"/><g clip-path="url(#c)"><path d="M0 52L1000 52" stroke="var(--gold)" stroke-width="10"/></g>'+ticks;
+}
+function header(){
+ var m=S.data.meta,n=done(),c=clock(m.generated_at);
+ $('title').textContent=m.title||'全国高校駅伝 実況ライブ';
+ $('now').textContent=n===0?'レース前':n===totLegs()?'全区間終了':n+'区終了時点';
+ $('upd').textContent=c?c.d+' '+c.t+' 更新'+(S.mode==='sample'||m.sample_note||!age(c)?'':'（'+age(c)+'）'):'更新時刻なし';
+ $('src').innerHTML='<b>実況</b>　<a href="https://x.com/kobenohashiriya" target="_blank" rel="noopener" style="color:var(--gold)">神戸の走り屋 @kobenohashiriya</a><br>'+esc(m.source_note||'速報値')+'・独自モデルによる予想';
+ var note=$('note'),t='',cl='';
+ if(S.mode==='stale'){cl='stale';t='更新が止まっています（'+(m.sample_note?'サンプル、':'')+(c?c.d+' '+c.t+'の':'直前の')+'データ）'}
+ else if(S.mode==='sample'||m.sample_note){cl='sample';t=m.sample_note||'サンプルデータ表示中（タイムは架空です）'}
+ note.className='note '+cl;if($('noteText').textContent!==t)$('noteText').textContent=t;
+ $('t-projection').textContent=n===totLegs()?'最終結果':'予想最終順位';
+ course();
+}
+function head(h,p){return '<h2>'+h+'</h2><p class="lead">'+p+'</p>'}
+
+
+function chip(t){if(!t||!t.color)return '';var bg=t.color2?('linear-gradient(135deg,'+t.color+' 0 50%,'+t.color2+' 50% 100%)'):t.color;return '<span class="chip" style="background:'+bg+'"></span>'}
+function standings(){
+ var a=list('standings').slice(),n=done();
+ if(!a.length)return head('現在順位','')+'<p class="empty">まだ確定した区間がありません。1区の結果が確定すると、ここに順位が出ます。</p>';
+ // 棄権などで順位表から外れたチームも、結果が残っていれば末尾に出す
+ for(var k=1;k<=n;k++)results(k).forEach(function(r){if(bad(r)&&!find(a,r))a.push({team_id:r.team_id,team_name:r.team_name,is_ranked:false,rank:null})});
+ return head((n===totLegs()?'総合順位':'現在順位'),n+'区までの合計タイム。下の段は直近の区間で、色つきの数字は予想との差です。')+'<ol class="list">'+a.map(function(t){
+  var l=t.last_leg,o=outOf(t),b=l&&find(results(l.leg_num),t);
+  return li(t,'<span class="rk">'+rank(t)+'</span><span class="tm">'+chip(t)+esc(t.team_name)+tag(t)+'</span><span class="tt">'+(o?'—':or(t.cumulative_time))+'<span class="gap">'+(o||t.is_ranked===false?'—':t.gap_leader_sec===0?'トップ':or(t.gap_leader))+'</span></span>'+
+   (l?'<span class="sub"><span class="who">'+esc(l.leg_num)+'区　'+or(l.athlete_name)+'</span>'+(bad(b)?'<span>'+esc(word(b.status))+'</span>':'<span>'+or(l.leg_time)+'</span>'+diff(l.diff_sec))+'</span>':''))}).join('')+'</ol>';
+}
+
+function psec(t,k){var v=t[k+'_sec'];if(num(v))return v;var s2=t[k+'_time'];if(!s2)return null;var p=(''+s2).split(':');return (+p[0])*3600+(+p[1])*60+(+p[2])}
+function tlab(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h+':'+('0'+m).slice(-2)}
+function pal(){var cs=getComputedStyle(document.documentElement);function g(n,d){var v=(cs.getPropertyValue(n)||'').trim();return v||d}return{ink:g('--ink','#15221d'),sub:g('--sub','#55645d'),line:g('--line','#d5ded8'),sheet:g('--sheet','#ffffff'),pine:g('--pine','#1d3b34'),gold:g('--gold','#e9b83f')}}
+function chartPos(){var a=list('projection').filter(function(t){return t.is_ranked!==false&&num(t.rank)}).slice().sort(function(x,y){return x.rank-y.rank});var pos={};a.forEach(function(t,i){pos[t.team_id]={p10:psec(t,'p10'),p90:psec(t,'p90'),exp:t.expected_total_sec,rk:num(t.exp_rank)?t.exp_rank:t.rank,row:i}});return{a:a,pos:pos}}
+function lerpPos(from,to,e){if(!from)return to;var o={};for(var k in to){var f=from[k],t=to[k];o[k]=f?{p10:f.p10+(t.p10-f.p10)*e,p90:f.p90+(t.p90-f.p90)*e,exp:f.exp+(t.exp-f.exp)*e,rk:f.rk+(t.rk-f.rk)*e,row:(f.row!=null?f.row+(t.row-f.row)*e:t.row)}:t}return o}
+function rowCells(a,pos,P,y){return ''}
+function stageIn(){var m=(S.data&&S.data.meta)||{};return m.legs_done===totLegs()?'最終結果':(m.legs_done===0||m.legs_done==null?'レース前':(m.legs_done+'区終了時点'))}
+function svgA(W,P,pos){
+ var cp=chartPos(),a=cp.a;if(!a.length)return '';
+ var LB=238,RB=30,top=44,rh=37,H=top+a.length*rh+34;
+ var lo=Math.min.apply(null,a.map(function(t){return pos[t.team_id].p10})),hi=Math.max.apply(null,a.map(function(t){return pos[t.team_id].p90}));
+ var pad=(hi-lo)*0.04+30;lo-=pad;hi+=pad;
+ function X(v){return LB+(v-lo)/(hi-lo)*(W-LB-RB)}
+ var steps=[120,240,300,600,900,1800],step=1800;for(var si=0;si<steps.length;si++){if((steps[si]/(hi-lo))*(W-LB-RB)>=105){step=steps[si];break}}
+ var g='';for(var tv=Math.ceil(lo/step)*step;tv<hi;tv+=step){g+='<line x1="'+X(tv)+'" y1="'+(top-14)+'" x2="'+X(tv)+'" y2="'+(top+a.length*rh+4)+'" stroke="'+P.line+'"/><text x="'+X(tv)+'" y="'+(H-8)+'" font-size="21" text-anchor="middle" fill="'+P.sub+'">'+tlab(tv)+'</text>'}
+ var bars=a.map(function(t,i){var p=pos[t.team_id];var y=top+(p.row!=null?p.row:i)*rh+rh/2,c=t.color||'#2f6b5b';
+  return '<text x="10" y="'+(y+8)+'" font-size="24" font-weight="700" fill="'+P.ink+'">'+t.rank+'</text>'
+  +'<rect x="52" y="'+(y-11)+'" width="12" height="22" rx="3" fill="'+c+'" stroke="rgba(127,127,127,.45)"/>'
+  +'<text x="74" y="'+(y+8)+'" font-size="23" fill="'+P.ink+'">'+esc(t.team_name)+'</text>'
+  +'<rect x="'+X(p.p10)+'" y="'+(y-6)+'" width="'+Math.max(3,X(p.p90)-X(p.p10))+'" height="12" rx="6" fill="'+c+'" opacity="0.45"/>'
+  +'<circle cx="'+X(p.exp)+'" cy="'+y+'" r="7" fill="'+c+'" stroke="'+P.sheet+'" stroke-width="2"/>'}).join('');
+ return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="予想タイムの範囲グラフ">'+g+bars+'<text x="'+(W-30)+'" y="30" font-size="26" font-weight="800" text-anchor="end" fill="'+P.ink+'">'+stageIn()+'</text></svg>';
+}
+function svgB(W,P,pos){
+ var cp=chartPos(),a=cp.a;if(!a.length)return '';
+ var LB=238,RB=30,top=44,rh=37,H=top+a.length*rh+34;
+ function X2(v){return LB+(v-1)/Math.max(1,(a.length-1))*(W-LB-RB)}
+ var g2='';[1,10,20,30,40,50,a.length].forEach(function(rv){g2+='<line x1="'+X2(rv)+'" y1="'+(top-14)+'" x2="'+X2(rv)+'" y2="'+(top+a.length*rh+4)+'" stroke="'+P.line+'"/><text x="'+X2(rv)+'" y="'+(H-8)+'" font-size="21" text-anchor="middle" fill="'+P.sub+'">'+rv+'位</text>'});
+ g2+='<line x1="'+X2(8.5)+'" y1="'+(top-14)+'" x2="'+X2(10.5)+'" y2="'+(top+a.length*rh+4)+'" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 5"/>';
+ var dots=a.map(function(t,i){var p=pos[t.team_id];var y=top+(p.row!=null?p.row:i)*rh+rh/2,c=t.color||'#2f6b5b',rx=Math.min(a.length,Math.max(1,p.rk));
+  return '<text x="10" y="'+(y+8)+'" font-size="24" font-weight="700" fill="'+P.ink+'">'+t.rank+'</text>'
+  +'<rect x="52" y="'+(y-11)+'" width="12" height="22" rx="3" fill="'+c+'" stroke="rgba(127,127,127,.45)"/>'
+  +'<text x="74" y="'+(y+8)+'" font-size="23" fill="'+P.ink+'">'+esc(t.team_name)+'</text>'
+  +'<circle cx="'+X2(rx)+'" cy="'+y+'" r="8" fill="'+c+'" stroke="'+P.sheet+'" stroke-width="2"/>'
+  +'<text x="'+(X2(rx)+14)+'" y="'+(y+7)+'" font-size="21" fill="'+P.sub+'">'+p.rk.toFixed(1)+'位</text>'}).join('');
+ return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="予測順位のグラフ">'+g2+dots+'<text x="'+(W-30)+'" y="30" font-size="26" font-weight="800" text-anchor="end" fill="'+P.ink+'">'+stageIn()+'</text></svg>';
+}
+function buildCharts(W,P,pos){
+ if(!chartPos().a.length)return '<p class="empty">予想データがまだ届いていません。</p>';
+ return '<h3>予想タイムと80%予測区間</h3><p class="lead">丸が予想タイム、帯が80%予測区間（p10〜p90）です。</p>'+svgA(W,P,pos)
+ +'<h3>予測順位（期待値）</h3><p class="lead">丸の位置が予測順位の期待値です。赤い破線が入賞の境界（8位）です。</p>'+svgB(W,P,pos)
+ ;
+}
+var chartAnim={seq:{a:0,b:0},prev:null,prevKey:''};
+function tweenBox(which,fromPos,toPos){
+ var box=document.getElementById(which==='a'?'chartABox':'chartBBox');if(!box)return;
+ var my=++chartAnim.seq[which],start=performance.now(),dur=1600,P=pal();
+ function frame(now){
+  if(chartAnim.seq[which]!==my)return;
+  var t=Math.min(1,(now-start)/dur),e=1-Math.pow(1-t,3);
+  var cur=lerpPos(fromPos,toPos,e);
+  box.innerHTML=(which==='a'?svgA:svgB)(1000,P,cur);
+  if(t<1)requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+function collapsedPos(cp,which){
+ var o={};cp.a.forEach(function(t){var p=cp.pos[t.team_id];
+  o[t.team_id]=which==='a'?{p10:p.exp,p90:p.exp,exp:p.exp,rk:p.rk,row:p.row}:{p10:p.p10,p90:p.p90,exp:p.exp,rk:t.rank,row:p.row}});
+ return o;
+}
+function animateCharts(){
+ var cp=chartPos();if(!cp.a.length)return;
+ var key=JSON.stringify(cp.pos);
+ var from=(chartAnim.prev&&chartAnim.prevKey!==key)?chartAnim.prev:null;
+ tweenBox('a',from||collapsedPos(cp,'a'),cp.pos);
+ tweenBox('b',from||collapsedPos(cp,'b'),cp.pos);
+ chartAnim.prev=cp.pos;chartAnim.prevKey=key;
+}
+function replayChart(which){
+ var cp=chartPos();if(!cp.a.length)return;
+ tweenBox(which,collapsedPos(cp,which),cp.pos);
+}
+function projGraph(){
+ var cp=chartPos();
+ var mm=S.data.meta||{},stageTxt=mm.legs_done===totLegs()?'最終結果':(mm.legs_done===0?'レース前':(mm.legs_done+'区終了時点'));
+ var stageHtml='<p><span class="stagebig">'+stageTxt+'</span>'+(mm.updated_at?' <span class="small">'+esc(mm.updated_at)+' 更新</span>':'')+'</p>';
+ if(!cp.a.length)return '<p class="empty">予想データがまだ届いていません。</p>';
+ var P=pal();
+ var html=stageHtml+'<div class="chead"><span class="ctitle">予想タイムと80%予測区間</span><button class="rbtn" type="button" data-replay="a">▶ アニメーション</button></div>'
+ +'<p class="lead">丸が予想タイム、帯が80%予測区間（p10〜p90）です。</p><div id="chartABox">'+svgA(1000,P,cp.pos)+'</div>'
+ +'<div class="chead"><span class="ctitle">予測順位（期待値）</span><button class="rbtn" type="button" data-replay="b">▶ アニメーション</button></div>'
+ +'<p class="lead">丸の位置が予測順位の期待値です。赤い破線が入賞の境界（8位）です。</p><div id="chartBBox">'+svgB(1000,P,cp.pos)+'</div>'
+ +'<p class="small">関東学生連合は順位の対象外のため、グラフに入れていません。</p>'
+ +'<div class="gbtns"><button class="gbtn" id="shareGraphBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>グラフ画像を共有・投稿</button><span class="small" id="shareGraphMsg">画像を作って、SNS投稿や保存ができます。</span></div>';
+ setTimeout(function(){animateCharts();var b=document.getElementById('shareGraphBtn');if(b)b.addEventListener('click',shareGraphImage)},0);
+ return html;
+}
+function exportSVG(){
+ var P={ink:'#15221d',sub:'#55645d',line:'#d5ded8',sheet:'#ffffff',pine:'#1d3b34',gold:'#e9b83f'};
+ var inner=buildCharts(1140,P,chartPos().pos);
+ var tmp=document.createElement('div');tmp.innerHTML=inner;
+ var svgs=tmp.querySelectorAll('svg');if(svgs.length<2)return null;
+ var H1=+svgs[0].getAttribute('viewBox').split(' ')[3],H2=+svgs[1].getAttribute('viewBox').split(' ')[3];
+ var W=1200,headH=120,footH=70,total=headH+H1+H2+footH+30;
+ var m=S.data.meta||{},stage=m.legs_done===totLegs()?'最終結果':(m.legs_done===0?'レース前予想':(m.legs_done+'区終了時点'));
+ var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+total+'" viewBox="0 0 '+W+' '+total+'">'
+ +'<rect width="'+W+'" height="'+total+'" fill="#ffffff"/>'
+ +'<rect width="'+W+'" height="'+headH+'" fill="'+P.pine+'"/>'
+ +'<text x="30" y="52" font-size="34" font-weight="700" fill="#ffffff">全国高校駅伝 予想グラフ（β版）</text>'
+ +'<text x="30" y="90" font-size="24" fill="'+P.gold+'">'+esc(stage)+'　'+esc(m.updated_at||'')+' 更新</text>'
+ +'<text x="'+(W-30)+'" y="52" font-size="22" text-anchor="end" fill="#ffffff">独自モデルによる予想</text>'
+ +'<g transform="translate(30,'+headH+')">'+svgs[0].outerHTML.replace('<svg ','<svg width="1140" height="'+H1+'" ')+'</g>'
+ +'<g transform="translate(30,'+(headH+H1+10)+')">'+svgs[1].outerHTML.replace('<svg ','<svg width="1140" height="'+H2+'" ')+'</g>'
+ +'<text x="30" y="'+(total-26)+'" font-size="22" fill="'+P.sub+'">実況 神戸の走り屋 @kobenohashiriya</text>'
+ +'<text x="'+(W-30)+'" y="'+(total-26)+'" font-size="22" text-anchor="end" fill="'+P.sub+'">yoshit-svg.github.io/hakone-live-play/</text>'
+ +'</svg>';
+ return s;
+}
+function shareGraphImage(){
+ var msg=document.getElementById('shareGraphMsg');
+ var svg=exportSVG();if(!svg){if(msg)msg.textContent='グラフがまだありません。';return}
+ if(msg)msg.textContent='画像を作成しています…';
+ var url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+ var img=new Image();
+ img.onload=function(){
+  var scale=2,cv=document.createElement('canvas');cv.width=1200*scale;cv.height=img.height*scale;
+  var ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+  URL.revokeObjectURL(url);
+  cv.toBlob(function(blob){
+   if(!blob){if(msg)msg.textContent='画像の作成に失敗しました。';return}
+   var file=new File([blob],'koukou-graph.png',{type:'image/png'});
+   var top3=list('projection').filter(function(t){return t.is_ranked!==false&&num(t.rank)}).slice().sort(function(x,y){return x.rank-y.rank}).slice(0,3).map(function(t){return t.rank+'位 '+t.team_name}).join(' / ');
+   var text='【全国高校駅伝 予想】'+top3+'\n独自モデルによる予想です。\nhttps://yoshit-svg.github.io/hs-ekiden-live-play/\n#全国高校駅伝';
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],text:text}).then(function(){if(msg)msg.textContent='共有しました。'}).catch(function(){if(msg)msg.textContent='共有をキャンセルしました。'});
+   }else{
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='koukou-graph.png';document.body.appendChild(a);a.click();a.remove();
+    if(msg)msg.textContent='画像を保存しました。そのままSNSに投稿できます。';
+   }
+  },'image/png');
+ };
+ img.onerror=function(){if(msg)msg.textContent='画像の作成に失敗しました。'};
+ img.src=url;
+}
+function shareProjImage(){
+ var msg=document.getElementById('shareProjMsg');
+ var rows=list('projection').filter(function(t){return t.is_ranked!==false&&num(t.rank)}).slice().sort(function(x,y){return x.rank-y.rank});
+ if(!rows.length){if(msg)msg.textContent='予想データがまだありません。';return}
+ if(msg)msg.textContent='画像を作成しています…';
+ var P={ink:'#15221d',sub:'#55645d',line:'#d5ded8',pine:'#1d3b34',gold:'#e9b83f'};
+ var W=1200,headH=120,colH=36,rowH=62,footH=76,H=headH+colH+rows.length*rowH+footH;
+ var m=S.data.meta||{},fin=m.legs_done===totLegs(),stage=fin?'最終結果':(m.legs_done===0?'レース前予想':(m.legs_done+'区終了時点'));
+ function chipSvg(t,y){var c1=t.color||'#888888',c2=t.color2;
+  if(c2)return '<path d="M110 '+(y-24)+' h16 v30 z" fill="'+c1+'"/><path d="M126 '+(y+6)+' h-16 z" fill="'+c2+'"/>';
+  return '<rect x="110" y="'+(y-24)+'" width="16" height="30" rx="3" fill="'+c1+'"/>'}
+ var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'
+ +'<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>'
+ +'<rect width="'+W+'" height="'+headH+'" fill="'+P.pine+'"/>'
+ +'<text x="30" y="52" font-size="34" font-weight="700" fill="#ffffff">'+(fin?'第103回 全国高校駅伝 最終結果（β版）':'第103回 全国高校駅伝 最終予想順位（β版）')+'</text>'
+ +'<text x="30" y="90" font-size="24" fill="'+P.gold+'">'+esc(stage)+'　'+esc(m.updated_at||'')+' 更新</text>'
+ +(fin?'':'<text x="'+(W-30)+'" y="52" font-size="22" text-anchor="end" fill="#ffffff">独自モデルによる予想</text>')
+ +'<text x="45" y="'+(headH+26)+'" font-size="20" fill="'+P.sub+'">順位</text>'
+ +'<text x="140" y="'+(headH+26)+'" font-size="20" fill="'+P.sub+'">大学</text>'
+ +'<text x="660" y="'+(headH+26)+'" font-size="20" text-anchor="end" fill="'+P.sub+'">'+(fin?'総合タイム':'予想タイム')+'</text>'
+ +'<text x="845" y="'+(headH+26)+'" font-size="20" text-anchor="end" fill="'+P.sub+'">優勝</text>'
+ +'<text x="1015" y="'+(headH+26)+'" font-size="20" text-anchor="end" fill="'+P.sub+'">3位以内</text>'
+ +'<text x="1170" y="'+(headH+26)+'" font-size="20" text-anchor="end" fill="'+P.sub+'">入賞</text>';
+ rows.forEach(function(t,i){
+  var y=headH+colH+i*rowH+40;
+  if(i%2===0)s+='<rect x="0" y="'+(y-40)+'" width="'+W+'" height="'+rowH+'" fill="#f4f7f5"/>';
+  s+='<text x="45" y="'+y+'" font-size="30" font-weight="700" fill="'+P.ink+'">'+t.rank+'</text>'
+   +chipSvg(t,y)
+   +'<text x="140" y="'+y+'" font-size="30" font-weight="700" fill="'+P.ink+'">'+esc(t.team_name)+'</text>'
+   +'<text x="660" y="'+y+'" font-size="30" fill="'+P.ink+'" text-anchor="end">'+esc(t.expected_total_time||'—')+'</text>'
+   +'<text x="845" y="'+y+'" font-size="26" fill="'+P.ink+'" text-anchor="end">'+esc(pct(t.win_prob_pct))+'</text>'
+   +'<text x="1015" y="'+y+'" font-size="26" fill="'+P.ink+'" text-anchor="end">'+esc(pct(t.top3_prob_pct))+'</text>'
+   +'<text x="1170" y="'+y+'" font-size="26" fill="'+P.ink+'" text-anchor="end">'+esc(pct(t.seed_prob_pct))+'</text>';
+  if(t.rank===8)s+='<line x1="0" y1="'+(y+22)+'" x2="'+W+'" y2="'+(y+22)+'" stroke="#c0392b" stroke-width="2" stroke-dasharray="8 6"/>';
+ });
+ s+='<text x="30" y="'+(H-28)+'" font-size="22" fill="'+P.sub+'">実況 神戸の走り屋 @kobenohashiriya</text>'
+ +'<text x="'+(W-30)+'" y="'+(H-28)+'" font-size="22" text-anchor="end" fill="'+P.sub+'">https://yoshit-svg.github.io/hs-ekiden-live-play/</text></svg>';
+ var url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml;charset=utf-8'}));
+ var img=new Image();
+ img.onload=function(){
+  var scale=2,cv=document.createElement('canvas');cv.width=W*scale;cv.height=H*scale;
+  var ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+  URL.revokeObjectURL(url);
+  cv.toBlob(function(blob){
+   if(!blob){if(msg)msg.textContent='画像の作成に失敗しました。';return}
+   var file=new File([blob],'koukou-projection.png',{type:'image/png'});
+   var top3=rows.slice(0,3).map(function(t){return t.rank+'位 '+t.team_name}).join(' / ');
+   var text='【全国高校駅伝 '+(fin?'最終結果':'最終予想順位')+'】'+top3+'\n独自モデルによる予想です。\nhttps://yoshit-svg.github.io/hs-ekiden-live-play/\n#全国高校駅伝';
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],text:text}).then(function(){if(msg)msg.textContent='共有しました。'}).catch(function(){if(msg)msg.textContent='共有をキャンセルしました。'});
+   }else{
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='koukou-projection.png';document.body.appendChild(a);a.click();a.remove();
+    if(msg)msg.textContent='画像を保存しました。そのままSNSに投稿できます。';
+   }
+  },'image/png');
+ };
+ img.onerror=function(){if(msg)msg.textContent='画像の作成に失敗しました。'};
+ img.src=url;
+}
+function projection(){
+ var a=list('projection'),fin=done()===totLegs(),cut=false;
+ if(!a.length)return head(fin?'最終結果':'予想最終順位','')+'<p class="empty">予想データがまだ届いていません。</p>';
+ var tog='<div class="pvt" role="group" aria-label="表示方法"><button data-pview="list" aria-pressed="'+(S.pview!=='graph')+'">一覧</button><button data-pview="graph" aria-pressed="'+(S.pview==='graph')+'">グラフ</button></div>';
+ if(S.pview==='graph')return head(fin?'最終結果':'予想最終順位','独自モデルによる予想です。')+tog+projGraph();
+ var html=head(fin?'最終結果':'予想最終順位',fin?'全10区間の合計タイムです（速報値）。':'独自モデルによる予想で、確定した結果ではありません。行を押すと80%予測区間が見られます。')+tog+'<ol class="list">'+a.map(function(t){
+  var s='';if(!cut&&t.is_ranked!==false&&num(t.rank)&&t.rank>8){cut=true;s='<li class="seed">入賞は8位まで</li>'}
+  var o=outOf(t),nr=t.is_ranked===false;
+  return s+li(t,'<span class="rk">'+rank(t)+'</span><span class="tm">'+chip(t)+esc(t.team_name)+tag(t)+'</span><span class="tt">'+(o?'—':or(t.expected_total_time))+'</span>'+(nr||o?'':probs(t)))}).join('')+'</ol>'
+  +'<div class="gbtns"><button class="gbtn" id="shareProjBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>最終予想順位を画像で共有・投稿</button><span class="small" id="shareProjMsg">予想順位の一覧を画像にして、SNS投稿や保存ができます。</span></div>';
+ setTimeout(function(){var b=document.getElementById('shareProjBtn');if(b)b.addEventListener('click',shareProjImage)},0);
+ return html;
+}
+function legs(){
+ var n=done(),c='<div class="chips" role="group" aria-label="区間を選ぶ">';
+ for(var i=1;i<=totLegs();i++){c+='<button data-leg="'+i+'" aria-pressed="'+(i===S.leg)+'">'+i+'区</button>'}
+ c+='</div>';
+ if(S.leg==null)return head('区間','区間を選ぶと、その区間の結果や情報が見られます。')+c+'<p class="empty">区間を選んでください。</p>';
+ if(S.leg>n){
+  var pr=results(S.leg).filter(function(r){return r.status==='PRED'});
+  var meta='',R=S.data.roster;
+  if(R&&R.legs){var L=R.legs.filter(function(x){return x.leg_num===S.leg})[0];
+   if(L)meta='<p class="lead">'+L.distance_km+'km　'+esc(String(L.from).split('（')[0])+' → '+esc(String(L.to).split('（')[0])+'</p>'}
+  if(!pr.length)return c+head(S.leg+'区の区間情報','')+'<p class="empty">この区間の情報はまだ届いていません。</p>';
+  return c+head(S.leg+'区の区間情報','まだ始まっていない区間です。出走予定の選手と予想タイムを、現在の総合順位の順に表示します。')+meta+'<ol class="list">'+pr.map(function(r){
+   var u=isUnion(r),t={team_id:r.team_id,team_name:r.team_name,is_ranked:!u};
+   return li(t,'<span class="rk">—</span><span class="tm">'+chip(r)+esc(r.team_name)+(u?'<span class="tag">オープン参加</span>':'')+'</span><span class="tt">予想 '+or(r.pred_time)+'</span><span class="sub"><span class="who">'+or(r.athlete_name)+'</span></span>')}).join('')+'</ol>';
+ }
+ var a=results(S.leg).slice();
+ return c+head(S.leg+'区の結果','左の数字は区間順位。累計は'+S.leg+'区までの合計タイムです。')+(a.length?'<ol class="list">'+a.map(function(r){
+  var b=bad(r),u=isUnion(r),t={team_id:r.team_id,team_name:r.team_name,is_ranked:!(b||u)};
+  return li(t,'<span class="rk">'+(b||u?'—':or(r.leg_rank))+'</span><span class="tm">'+chip(r)+esc(r.team_name)+(b?'<span class="tag out">'+esc(word(r.status))+'</span>':u?'<span class="tag">オープン参加</span>':'')+'</span><span class="tt">'+(b?'—':or(r.leg_time))+'<span class="gap">'+(b?'':diff(r.diff_sec))+'</span></span>'+
+   '<span class="sub"><span class="who">'+or(r.athlete_name)+'</span><span>予想 '+or(r.pred_time)+'</span><span>累計 '+(b?'—':or(r.cumulative_time))+'</span></span>')}).join('')+'</ol>':'<p class="empty">この区間の結果がデータに入っていません。</p>');
+}
+function detail(){
+ var key={team_id:S.team},n=done(),fin=n===totLegs(),p=null,s=null,name='';
+ function by(a){return a.filter(function(x){return(x.team_id||x.team_name)===S.team})[0]}
+ p=by(list('projection'));s=by(list('standings'));var any=p||s;for(var i=1;i<=totLegs()&&!any;i++)any=by(results(i));
+ if(!any)return null;name=any.team_name;key=any;
+ var o=outOf(any),nr=any.is_ranked===false||isUnion(any),h='<div class="dh"><h2 id="dlgName">'+chip(any)+esc(name)+'</h2><button id="dlgClose">閉じる</button></div><div class="db">';
+ h+='<h3>'+(fin?'最終結果':'独自モデルの予想')+'</h3>';
+ if(o)h+='<p class="small"><span class="tag out" style="margin:0">'+(o.leg?o.leg+'区で':'')+esc(o.text)+'</span>　順位と確率の対象から外れています。</p>';
+ else if(p){
+  h+='<dl><dt>'+(fin?'総合順位':'予想順位')+'</dt><dd>'+(rank(p)==='—'?'—（'+(isUnion(p)?'オープン参加':'順位対象外')+'）':rank(p)+'位')+'</dd><dt>'+(fin?'総合タイム':'予想総合タイム')+'</dt><dd>'+or(p.expected_total_time)+'</dd>';
+  if(!fin)h+='<dt>80%予測区間</dt><dd>'+or(p.p10_time)+'〜'+or(p.p90_time)+'</dd><dt>引き継ぎ補正</dt><dd>'+(S.data.meta.carry===false?'なし':num(p.carry_shift_sec)?(p.carry_shift_sec<0?'−':p.carry_shift_sec>0?'+':'±')+Math.abs(p.carry_shift_sec).toFixed(1)+'秒':'—')+'</dd>';
+  h+='</dl>'+(nr?'':probs(p));
+  if(!fin)h+='<p class="small">80%予測区間は、総合タイムが8割の確率で収まると計算された範囲です。引き継ぎ補正は、ここまでの走りを残り区間の予想に反映した秒数で、マイナスは速くなる方向です。</p>';
+ }else h+='<p class="small">このチームの予想データがありません。</p>';
+ if(s&&!o&&n&&!fin)h+='<h3>現在</h3><dl><dt>'+n+'区終了時点</dt><dd>'+(rank(s)==='—'?'—':rank(s)+'位')+'</dd><dt>合計タイム</dt><dd>'+or(s.cumulative_time)+'</dd>'+(nr?'':'<dt>トップとの差</dt><dd>'+(s.gap_leader_sec===0?'トップ':or(s.gap_leader))+'</dd>')+'</dl>';
+ h+='<h3>区間ごとの結果'+(fin?'':'と予想')+'</h3><div class="lg hd"><span>区間</span><span>走者</span><span>実績</span><span>予想</span><span>差</span></div>';
+ for(var k=1;k<=10;k++){var r=find(results(k),key),b=bad(r);
+  if(k<=n&&r)h+='<div class="lg"><b>'+k+'区</b><span>'+or(r.athlete_name)+'</span><b>'+(b?esc(r.status==='DNF'?'棄権':word(r.status)):or(r.leg_time))+'</b><span>'+or(r.pred_time)+'</span>'+(b?'<span>—</span>':diff(r.diff_sec))+'</div>';
+  else h+='<div class="lg yet"><span>'+k+'区</span><span>'+(r&&r.athlete_name?esc(r.athlete_name)+'（予想）':k<=n?'記録なし':'未確定')+'</span><span>—</span><span>'+(r?or(r.pred_time):'—')+'</span><span>—</span></div>'}
+ return h+'</div>';
+}
+
+function share(){
+ var n=done(),u='https://yoshit-svg.github.io/hs-ekiden-live-play/',txt;
+ var top=list('standings').filter(function(t){return t.is_ranked}).slice(0,3);
+ if(n===0)txt='【全国高校駅伝 実況ライブ】まもなくスタート。順位と予想の実況はこちら';
+ else if(n===totLegs())txt='【全国高校駅伝 最終結果】'+(top[0]?'優勝は'+top[0].team_name+'（'+top[0].cumulative_time+'）':'');
+ else txt='【全国高校駅伝実況】'+n+'区終了時点 '+top.map(function(t,i){return (i+1)+'位 '+t.team_name}).join('、');
+ txt+=' #全国高校駅伝';
+ var x='https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(u);
+ var ln='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(txt);
+ $('share').innerHTML='<a class="shb" href="'+x+'" target="_blank" rel="noopener">Xで投稿する</a><a class="shb" href="'+ln+'" target="_blank" rel="noopener">LINEで送る</a><button class="shb" id="copyUrl" type="button">URLをコピー</button>';
+ var c=$('copyUrl');if(c)c.addEventListener('click',function(){if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){say('URLをコピーしました')},function(){say('コピーできませんでした')})});
+}
+function render(){
+ if(!S.data)return;var n=done();
+ if(!S.tab)S.tab=n===0||n===totLegs()?'projection':'standings';
+ if(S.leg==null||S.follow)S.leg=n||null;
+ header();
+ ['standings','projection','legs','roster'].forEach(function(t){$('t-'+t).setAttribute('aria-selected',t===S.tab);$('t-'+t).tabIndex=t===S.tab?0:-1});
+ $('panel').setAttribute('aria-labelledby','t-'+S.tab);rpUpdate();
+ $('panel').innerHTML={standings:standings,projection:projection,legs:legs,roster:roster}[S.tab]();
+ share();
+ $('foot').innerHTML='<p>予想との差は「実績−予想」です。<span class="fast">マイナスの青は予想より速く</span>、<span class="slow">プラスの赤は予想より遅い</span>ことを示します。</p>'+(n===totLegs()?'':'<p>予想順位・予想タイム・確率は独自モデルによる予想です。公式の結果ではありません。</p>');
+ if(S.team&&$('dlg').open){var y=$('dlg').scrollTop,h=detail();if(h){$('dlg').innerHTML=h;$('dlg').scrollTop=y}}
+}
+
+function roster(){
+ var R=S.data.roster;
+ if(!R||!R.legs||!R.legs.length)return head('区間・選手一覧','区間ごとの出走選手と自己ベスト（PB）です。選手名を押すと特徴が見られます。')+'<p class="empty">選手データはまだ届いていません。区間エントリー発表後に表示されます。</p>';
+ var ath=R.athletes||{};
+ var cmap={};list('standings').concat(list('projection')).forEach(function(t){if(t.color)cmap[t.team_id]={color:t.color,color2:t.color2}});
+ function short(p){return (p||'').split('（')[0]}
+ function prow(e,idx){
+  var a=ath[e.athlete_id]||{},c=cmap[e.team_id]||{};
+  var pb=a.pb||{},parts=[];
+  if(pb.half)parts.push('ハーフ '+pb.half.time);
+  if(pb.m10000)parts.push('10000m '+pb.m10000.time);
+  if(pb.m5000)parts.push('5000m '+pb.m5000.time);
+  var feat=(a.features&&a.features[0])?esc(a.features[0]):'';
+  return '<li><button class="row" data-athlete="'+esc(e.athlete_id)+'"><span class="rk">'+(idx+1)+'</span><span class="tm">'+chip(c)+esc(a.team_name||'')+'</span><span class="tt">'+esc(a.name||e.athlete_id)+'</span><span class="sub"><span class="who">'+(parts.length?esc(parts.join(' ・ ')):'PB記録なし')+'</span>'+(feat?'<span>'+feat+'</span>':'')+'</span></button></li>';
+ }
+ var tog='<div class="pvt" role="group" aria-label="表示方法"><button data-rview="leg" aria-pressed="'+(S.rview!=='team')+'">区間ごと</button><button data-rview="team" aria-pressed="'+(S.rview==='team')+'">大学ごと</button></div>';
+ var html=head('区間・選手一覧','出走選手と自己ベスト（PB）です。選手名を押すと特徴が見られます。')+tog;
+ if(S.rview==='team'){
+  var order=R.legs[0].entries.map(function(e){return e.team_id});
+  if(S.ropen==null)S.ropen='team'+order[0];
+  return html+order.map(function(tid){
+   var rows=R.legs.map(function(L){var e=L.entries.filter(function(x){return x.team_id===tid})[0];return e?{L:L,e:e}:null}).filter(Boolean);
+   var a0=ath[rows[0].e.athlete_id]||{},c=cmap[tid]||{};
+   var key='team'+tid,open=S.ropen===key;
+   return '<button class="acc" data-acc="'+key+'" aria-expanded="'+open+'">'+chip(c)+esc(a0.team_name||'')+'<span class="chev">'+(open?'▾':'▸')+'</span></button>'+(open?'<ol class="list">'+rows.map(function(r){
+    var a=ath[r.e.athlete_id]||{},pb=a.pb||{};
+    return '<li><button class="row" data-athlete="'+esc(r.e.athlete_id)+'"><span class="rk">'+r.L.leg_num+'区</span><span class="tm">'+esc(a.name||'')+'</span><span class="tt">'+(pb.m10000?esc(pb.m10000.time):'')+'</span><span class="sub"><span class="who">'+(pb.half?'ハーフ '+esc(pb.half.time):'ハーフ 記録なし')+(pb.m5000?' ・ 5000m '+esc(pb.m5000.time):'')+'</span>'+((a.features&&a.features[0])?'<span>'+esc(a.features[0])+'</span>':'')+'</span></button></li>';
+   }).join('')+'</ol>':'');
+  }).join('');
+ }
+ if(S.ropen==null)S.ropen='leg1';
+ (function(){var seen=[];R.legs.forEach(function(L){if(seen.indexOf(L.day_label)<0)seen.push(L.day_label)});return seen})().forEach(function(day){
+  var legs=R.legs.filter(function(L){return L.day_label===day});
+  if(!legs.length)return;
+  html+='<div class="dayh">'+day+'</div>'+legs.map(function(L){
+   var key='leg'+L.leg_num,open=S.ropen===key;
+   return '<button class="acc" data-acc="'+key+'" aria-expanded="'+open+'"><span><strong>'+L.leg_num+'区</strong>　'+L.distance_km+'km　'+esc(short(L.from))+' → '+esc(short(L.to))+'</span><span class="chev">'+(open?'▾':'▸')+'</span></button>'+(open?'<ol class="list">'+L.entries.map(prow).join('')+'</ol>':'');
+  }).join('');
+ });
+ return html;
+}
+function openAthlete(aid){
+ var R=S.data.roster,a=R&&R.athletes?R.athletes[aid]:null;if(!a)return;
+ var pb=a.pb||{};
+ function pbrow(label,v){return '<div class="kv"><span>'+label+'</span><strong>'+(v?esc(v.time)+(v.date?' <span class="small">（'+esc(v.date)+'）</span>':''):'記録なし')+'</strong></div>'}
+ var feats=(a.features&&a.features.length)?'<ul style="margin:6px 0 0;padding-left:20px">'+a.features.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>':'<p class="small">特徴データなし</p>';
+ var hist=(a.history&&a.history.length)?a.history.map(function(h){return '<div class="kv"><span>第'+h.edition+'回 '+h.leg+'区</span><strong>'+(h.leg_rank?'区間'+h.leg_rank+'位　':'')+esc(h.time||'')+'</strong></div>'}).join(''):'<p class="small">全国高校駅伝の出場記録なし</p>';
+ var prof=[a.team_name||'',a.grade?a.grade+'年':'',a.high_school||''].filter(Boolean).join(' ・ ');
+ var d=$('dlg');
+ d.innerHTML='<div class="dhead"><h2 id="dlgName">'+esc(a.name)+'</h2><button class="x" data-close aria-label="閉じる">×</button></div>'
+ +'<p class="small">'+esc(prof)+'</p>'
+ +'<h3>自己ベスト（PB）</h3>'+pbrow('ハーフマラソン',pb.half)+pbrow('10000m',pb.m10000)+pbrow('5000m',pb.m5000)
+ +'<h3>特徴</h3>'+feats
+ +'<h3>全国高校駅伝の実績</h3>'+hist;
+ d.showModal();d.scrollTop=0;document.body.style.overflow='hidden';
+}
+function openTeam(id){S.team=id;var h=detail();if(!h)return;var d=$('dlg');d.innerHTML=h;d.showModal();d.scrollTop=0;document.body.style.overflow='hidden';
+ try{history.pushState({team:1},'');S.pushed=true}catch(e){S.pushed=false}}
+function closeTeam(){if(S.pushed){S.pushed=false;history.back()}var d=$('dlg');if(d.open)d.close()}
+$('dlg').addEventListener('close',function(){document.body.style.overflow='';S.team=null;if(S.pushed){S.pushed=false;history.back()}});
+window.addEventListener('popstate',function(){S.pushed=false;if($('dlg').open)$('dlg').close()});
+$('dlg').addEventListener('click',function(e){if(e.target===this||e.target.id==='dlgClose')closeTeam()});
+$('panel').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pview){S.pview=b.dataset.pview;render();return}
+ if(b.dataset.replay){replayChart(b.dataset.replay);return}
+ if(b.dataset.rview){S.rview=b.dataset.rview;S.ropen=null;render();return}
+ if(b.dataset.acc){S.ropen=(S.ropen===b.dataset.acc)?'':b.dataset.acc;render();return}
+ if(b.dataset.athlete){openAthlete(b.dataset.athlete);return}
+ if(b.dataset.team)openTeam(b.dataset.team);
+ else if(b.dataset.leg){S.leg=Number(b.dataset.leg);S.follow=S.leg===done();render();var f=document.querySelector('[data-leg="'+S.leg+'"]');if(f)f.focus({preventScroll:true})}});
+document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;render();window.scrollTo(0,0)});
+document.querySelector('.tabs').addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;var a=['standings','projection','legs'];S.tab=a[(a.indexOf(S.tab)+d+3)%3];render();$('t-'+S.tab).focus()});
+
+function parse(txt){var d=JSON.parse(txt);if(!d||!d.meta||!Array.isArray(d.projection)||!Array.isArray(d.standings)||!Array.isArray(d.legs))throw new Error('data.jsonの形式が違います');return d}
+function use(d,raw,mode){
+ var swap=S.mode==='sample'&&mode!=='sample';if(swap){S.tab=null;S.leg=null;S.follow=true}
+ var ch=raw!==S.raw||swap;S.data=d;S.raw=raw;S.mode=mode;if(ch)render();else header();rpUpdate();return ch}
+var btnTimer;
+function say(t){$('reload').textContent=t;$('live').textContent=t;clearTimeout(btnTimer);btnTimer=setTimeout(function(){$('reload').textContent='更新する'},2500)}
+function load(manual){if(S.data&&S.data.meta&&S.data.meta.replay)return Promise.resolve();
+ if(S.busy)return;S.busy=true;if(manual){clearTimeout(btnTimer);$('reload').textContent='確認中…'}
+ var ac=new AbortController(),to=setTimeout(function(){ac.abort()},TIMEOUT);
+ fetch(URL_+'?t='+Date.now(),{cache:'no-store',signal:ac.signal}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(t){
+  var ch=use(parse(t),t,'live');try{localStorage.setItem(KEY,t)}catch(e){}
+  if(manual)say(ch?'更新しました':'変更なし');
+ }).catch(function(){
+  if(!S.data){ // 開いた直後に取れないとき：前回の実データがあれば優先し、なければサンプル
+   var c=null;try{c=localStorage.getItem(KEY)}catch(e){}
+   try{if(c){use(parse(c),c,'stale')}}catch(e){}
+   if(!S.data){var s=$('sample').textContent;use(parse(s),s,'sample')}
+  }else if(S.mode!=='sample'){S.mode='stale';header()}
+  if(manual)say(S.mode==='sample'?'データなし':'取得できません');
+ }).then(function(){clearTimeout(to);S.busy=false});
+}
+$('reload').addEventListener('click',function(){load(true)});
+setInterval(function(){load(false)},EVERY);
+setInterval(function(){if(S.data)header()},20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)load(false)});
+window.addEventListener('online',function(){load(false)});
+
+var RP={idx:0,playing:false,timer:null};
+function rpStop(){RP.playing=false;if(RP.timer)clearTimeout(RP.timer);RP.timer=null;rpUpdate()}
+function rpUpdate(){
+ var bar=document.getElementById('replayBar');if(!bar)return;
+ var on=S.data&&S.data.meta&&S.data.meta.replay&&S.tab!=='roster';
+ bar.hidden=!on;if(!on)return;
+ document.getElementById('rpLabel').textContent=S.data.meta.legs_done===0?'レース前':(S.data.meta.legs_done+'区終了時点');
+ document.getElementById('rpPrev').disabled=RP.idx<=0;
+ document.getElementById('rpNext').disabled=RP.idx>=rpMax();
+ document.getElementById('rpPlay').textContent=RP.playing?'⏸ 停止':'▶ 自動再生';
+}
+function rpMax(){var m=S.data&&S.data.meta;return (m&&m.replay&&m.replay.count?m.replay.count-1:totLegs())}
+function rpLoad(i){
+ RP.idx=Math.max(0,Math.min(rpMax(),i));
+ fetch('replay/'+S.race+'/leg'+RP.idx+'.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  S.data=d;S.err=false;render();rpUpdate();
+  if(RP.playing){if(RP.idx>=rpMax())rpStop();else RP.timer=setTimeout(function(){rpLoad(RP.idx+1)},6000)}
+ }).catch(function(){});
+}
+document.getElementById('rpPrev').addEventListener('click',function(){rpStop();rpLoad(RP.idx-1)});
+document.getElementById('rpNext').addEventListener('click',function(){rpStop();rpLoad(RP.idx+1)});
+document.getElementById('rpPlay').addEventListener('click',function(){
+ if(RP.playing){rpStop();return}
+ RP.playing=true;rpUpdate();
+ if(RP.idx>=rpMax()){rpLoad(0)}else{RP.timer=setTimeout(function(){rpLoad(RP.idx+1)},1500)}
+});
+document.querySelectorAll('[data-race]').forEach(function(b){b.addEventListener('click',function(){
+ if(S.race===b.dataset.race)return;
+ S.race=b.dataset.race;
+ document.querySelectorAll('[data-race]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.race===S.race))});
+ rpStop();S.tab=null;S.leg=null;S.follow=true;S.rview=null;S.ropen=null;rpLoad(0);
+})});
+load(false);
+})();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script><script>window.addEventListener('load',function(){if(location.hostname==='yoshit-svg.github.io'){var i=new Image();i.src='https://hits.sh/yoshit-svg.github.io/hs-ekiden-live-play.svg';}});</script></body>
+</html>
