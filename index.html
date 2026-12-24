@@ -115,7 +115,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 10px}dt{c
 'use strict';
 var URL_='data.json',EVERY=60000,TIMEOUT=15000,KEY='hakone-live-last';
 var $=function(i){return document.getElementById(i)};
-var S={data:null,raw:'',mode:'',tab:null,leg:null,follow:true,team:null,busy:false,pushed:false,race:'girls',lview:'ind'};
+var S={data:null,raw:'',mode:'',tab:null,leg:null,follow:true,team:null,busy:false,pushed:false,race:'girls',lview:'ind',rf:null,rfKey:'',rfBusy:false};
 var STAGE={PRE_16_ENTRY:'16名エントリー時点',PRE_16_ENTRY_1210:'16名エントリー時点',LEG_ENTRY_1229:'区間エントリー反映',DAY1_MORNING_0102:'1/2朝の変更反映',DAY2_MORNING_0103:'1/3朝の変更反映'};
 var KM=[21.3,23.1,21.4,20.9,20.8,20.8,21.3,21.4,23.1,23.0];
 
@@ -358,12 +358,23 @@ function projection(){
  setTimeout(function(){var b=document.getElementById('shareProjBtn');if(b)b.addEventListener('click',shareProjImage)},0);
  return html;
 }
+function rpFKey(){return S.race||'hk'}
+function rpFPath(){var mx=((S.data.meta.replay||{}).count||11)-1;return S.race?('replay/'+S.race+'/leg'+mx+'.json'):('replay/leg'+mx+'.json')}
+function ensureRf(){if(S.rfBusy||(S.rf&&S.rfKey===rpFKey()))return;S.rfBusy=true;fetch(rpFPath(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){S.rf=d;S.rfKey=rpFKey();S.rfBusy=false;if(S.tab==='legs')render()}).catch(function(){S.rfBusy=false})}
 function legs(){
  var n=done(),c='<div class="chips" role="group" aria-label="区間を選ぶ">';
  for(var i=1;i<=totLegs();i++){c+='<button data-leg="'+i+'" aria-pressed="'+(i===S.leg)+'">'+i+'区</button>'}
  c+='</div>';
  if(S.leg==null)return head('区間','区間を選ぶと、その区間の結果や情報が見られます。')+c+'<p class="empty">区間を選んでください。</p>';
  if(S.leg>n){
+  var mm2=S.data.meta;
+  if(mm2&&mm2.replay){
+   if(S.rf&&S.rfKey===rpFKey()){
+    var fl=S.rf.legs.filter(function(x){return x.leg_num===S.leg})[0];
+    var fr=fl?fl.results.filter(function(r){return r.status!=='PRED'}):[];
+    if(fr.length)return c+legView(fr,'この区間はリプレイがまだ到達していません。前回大会の確定結果（リプレイ最終時点のデータ）を表示しています。');
+   }else ensureRf();
+  }
   var pr=results(S.leg).filter(function(r){return r.status==='PRED'});
   var meta='',R=S.data.roster;
   if(R&&R.legs){var L=R.legs.filter(function(x){return x.leg_num===S.leg})[0];
@@ -374,6 +385,10 @@ function legs(){
    return li(t,'<span class="rk">—</span><span class="tm">'+chip(r)+esc(r.team_name)+(u?'<span class="tag">オープン参加</span>':'')+'</span><span class="tt">予想 '+or(r.pred_time)+'</span><span class="sub"><span class="who">'+or(r.athlete_name)+'</span></span>')}).join('')+'</ol>';
  }
  var a=results(S.leg).slice();
+ return c+legView(a,'');
+}
+function legView(a,note){
+ var nt=note?'<p class="lead">'+note+'</p>':'';
  var tog='<div class="pvt" role="group" aria-label="表示方法"><button data-lview="ind" aria-pressed="'+(S.lview!=='team')+'">個人記録</button><button data-lview="team" aria-pressed="'+(S.lview==='team')+'">学校順位</button></div>';
  if(S.lview==='team'){
   var rk=a.filter(function(r){return !bad(r)&&!isUnion(r)&&num(r.cumulative_sec)}).slice();
@@ -387,10 +402,10 @@ function legs(){
   ot.forEach(function(r){var b=bad(r),u=isUnion(r),t={team_id:r.team_id,team_name:r.team_name,is_ranked:false};
    items.push(li(t,'<span class="rk">—</span><span class="tm">'+chip(r)+esc(r.team_name)+(b?'<span class="tag out">'+esc(word(r.status))+'</span>':u?'<span class="tag">オープン参加</span>':'')+'</span><span class="tt">'+(num(r.cumulative_sec)?or(r.cumulative_time):'—')+'</span>'+
    '<span class="sub"><span class="who">'+or(r.athlete_name)+'</span></span>'))});
-  return c+head(S.leg+'区終了時点の学校順位',S.leg+'区までの合計タイムによる順位です。下の段はその区間の走者と区間タイムです。')+tog+(items.length?'<ol class="list">'+items.join('')+'</ol>':'<p class="empty">この区間の結果がデータに入っていません。</p>');
+  return nt+head(S.leg+'区終了時点の学校順位',S.leg+'区までの合計タイムによる順位です。下の段はその区間の走者と区間タイムです。')+tog+(items.length?'<ol class="list">'+items.join('')+'</ol>':'<p class="empty">この区間の結果がデータに入っていません。</p>');
  }
  var ai=a.slice().sort(function(x,y){var kx=(bad(x)||isUnion(x)||!num(x.leg_rank))?99999:x.leg_rank,ky=(bad(y)||isUnion(y)||!num(y.leg_rank))?99999:y.leg_rank;return kx-ky});
- return c+head(S.leg+'区の結果','左の数字は区間順位。累計は'+S.leg+'区までの合計タイムです。')+tog+(ai.length?'<ol class="list">'+ai.map(function(r){
+ return nt+head(S.leg+'区の結果','左の数字は区間順位。累計は'+S.leg+'区までの合計タイムです。')+tog+(ai.length?'<ol class="list">'+ai.map(function(r){
   var b=bad(r),u=isUnion(r),t={team_id:r.team_id,team_name:r.team_name,is_ranked:!(b||u)};
   return li(t,'<span class="rk">'+(b||u?'—':or(r.leg_rank))+'</span><span class="tm">'+chip(r)+esc(r.team_name)+(b?'<span class="tag out">'+esc(word(r.status))+'</span>':u?'<span class="tag">オープン参加</span>':'')+'</span><span class="tt">'+(b?'—':or(r.leg_time))+'<span class="gap">'+(b?'':diff(r.diff_sec))+'</span></span>'+
    '<span class="sub"><span class="who">'+or(r.athlete_name)+'</span><span>予想 '+or(r.pred_time)+'</span><span>累計 '+(b?'—':or(r.cumulative_time))+'</span></span>')}).join('')+'</ol>':'<p class="empty">この区間の結果がデータに入っていません。</p>');
