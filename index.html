@@ -120,6 +120,7 @@ function done(){return Math.max(0,Math.min(totLegs(),Number(S.data.meta.legs_don
 function totLegs(){return (S.data&&S.data.legs&&S.data.legs.length)||10}
 function list(k){return Array.isArray(S.data[k])?S.data[k]:[]}
 function results(n){var l=list('legs').filter(function(x){return x.leg_num===n})[0];return l&&Array.isArray(l.results)?l.results:[]}
+function rfResults(n){if(!S.rf)return[];var l=(S.rf.legs||[]).filter(function(x){return x.leg_num===n})[0];return l&&Array.isArray(l.results)?l.results:[]}
 function same(a,b){return a.team_id&&b.team_id?a.team_id===b.team_id:a.team_name===b.team_name}
 function find(arr,t){return arr.filter(function(x){return same(x,t)})[0]}
 function bad(r){return !!(r&&r.status&&r.status!=='OK'&&r.status!=='PRED')}
@@ -362,7 +363,7 @@ function finalSection(){
 }
 function rpFKey(){return S.race||'hk'}
 function rpFPath(){var mx=((S.data.meta.replay||{}).count||11)-1;return S.race?('replay/'+S.race+'/leg'+mx+'.json'):('replay/leg'+mx+'.json')}
-function ensureRf(){if(S.rfBusy||(S.rf&&S.rfKey===rpFKey()))return;S.rfBusy=true;fetch(rpFPath(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){S.rf=d;S.rfKey=rpFKey();S.rfBusy=false;if(S.tab==='legs'||S.tab==='projection')render()}).catch(function(){S.rfBusy=false})}
+function ensureRf(){if(S.rfBusy||(S.rf&&S.rfKey===rpFKey()))return;S.rfBusy=true;fetch(rpFPath(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){S.rf=d;S.rfKey=rpFKey();S.rfBusy=false;if(S.tab==='legs'||S.tab==='projection')render();var dg=$('dlg');if(dg&&dg.open&&S.team)openTeam(S.team)}).catch(function(){S.rfBusy=false})}
 function legs(){
  var n=done(),c='<div class="chips" role="group" aria-label="区間を選ぶ">';
  for(var i=1;i<=totLegs();i++){c+='<button data-leg="'+i+'" aria-pressed="'+(i===S.leg)+'">'+i+'区</button>'}
@@ -427,9 +428,10 @@ function detail(){
   if(!fin)h+='<p class="small">80%予測区間は、総合タイムが8割の確率で収まると計算された範囲です。引き継ぎ補正は、ここまでの走りを残り区間の予想に反映した秒数で、マイナスは速くなる方向です。</p>';
  }else h+='<p class="small">このチームの予想データがありません。</p>';
  if(s&&!o&&n&&!fin)h+='<h3>現在</h3><dl><dt>'+n+'区終了時点</dt><dd>'+(rank(s)==='—'?'—':rank(s)+'位')+'</dd><dt>合計タイム</dt><dd>'+or(s.cumulative_time)+'</dd>'+(nr?'':'<dt>トップとの差</dt><dd>'+(s.gap_leader_sec===0?'トップ':or(s.gap_leader))+'</dd>')+'</dl>';
- h+='<h3>区間ごとの結果'+(fin?'':'と予想')+'</h3><div class="lg hd"><span>区間</span><span>走者</span><span>実績</span><span>予想</span><span>差</span></div>';
- for(var k=1;k<=10;k++){var r=find(results(k),key),b=bad(r);
-  if(k<=n&&r)h+='<div class="lg"><b>'+k+'区</b><span>'+or(r.athlete_name)+'</span><b>'+(b?esc(r.status==='DNF'?'棄権':word(r.status)):or(r.leg_time))+'</b><span>'+or(r.pred_time)+'</span>'+(b?'<span>—</span>':diff(r.diff_sec))+'</div>';
+ var useRf=!!(S.data.meta&&S.data.meta.replay&&S.rf&&S.rfKey===rpFKey());if(S.data.meta&&S.data.meta.replay&&!useRf)ensureRf();
+ h+='<h3>区間ごとの結果'+(fin?'':'と予想')+(useRf?'（前回大会の実績）':'')+'</h3>'+(S.data.meta&&S.data.meta.replay&&!useRf?'<p class="small">前回大会の実績を読み込んでいます…</p>':'')<div class="lg hd"><span>区間</span><span>走者</span><span>実績</span><span>予想</span><span>差</span></div>';
+ for(var k=1;k<=10;k++){var r=find(useRf?rfResults(k):results(k),key),b=bad(r);
+  if((useRf||k<=n)&&r)h+='<div class="lg"><b>'+k+'区</b><span>'+or(r.athlete_name)+'</span><b>'+(b?esc(r.status==='DNF'?'棄権':word(r.status)):or(r.leg_time))+'</b><span>'+or(r.pred_time)+'</span>'+(b?'<span>—</span>':diff(r.diff_sec))+'</div>';
   else h+='<div class="lg yet"><span>'+k+'区</span><span>'+(r&&r.athlete_name?esc(r.athlete_name)+'（予想）':k<=n?'記録なし':'未確定')+'</span><span>—</span><span>'+(r?or(r.pred_time):'—')+'</span><span>—</span></div>'}
  return h+'</div>';
 }
@@ -515,7 +517,7 @@ function openAthlete(aid){
  +'<h3>全国高校駅伝の実績</h3>'+hist;
  d.showModal();d.scrollTop=0;document.body.style.overflow='hidden';
 }
-function openTeam(id){S.team=id;var h=detail();if(!h)return;var d=$('dlg');d.innerHTML=h;d.showModal();d.scrollTop=0;document.body.style.overflow='hidden';
+function openTeam(id){S.team=id;var h=detail();if(!h)return;var d=$('dlg');d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0;document.body.style.overflow='hidden';
  try{history.pushState({team:1},'');S.pushed=true}catch(e){S.pushed=false}}
 function closeTeam(){if(S.pushed){S.pushed=false;history.back()}var d=$('dlg');if(d.open)d.close()}
 $('dlg').addEventListener('close',function(){document.body.style.overflow='';S.team=null;if(S.pushed){S.pushed=false;history.back()}});
