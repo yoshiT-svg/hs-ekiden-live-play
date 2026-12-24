@@ -63,9 +63,9 @@ h2{font-size:18px;margin:0;line-height:1.4}
 .tag{font-size:12px;font-weight:500;color:var(--sub);margin-left:8px;white-space:nowrap}
 .tag.out{color:var(--slow);font-weight:700}
 .probs{grid-column:2/4;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
-.p{font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline}
+.p{font-size:12px;color:var(--sub);display:grid;grid-template-columns:minmax(0,auto) auto;justify-content:space-between;align-items:baseline;column-gap:6px;white-space:nowrap}
 .p b{font-size:14px;color:var(--ink);font-weight:600;white-space:nowrap}
-.trk{flex:0 0 100%;height:5px;background:var(--track);margin-top:3px}.trk i{display:block;height:100%;background:var(--bar)}
+.trk{grid-column:1/-1;height:5px;background:var(--track);margin-top:3px}.trk i{display:block;height:100%;background:var(--bar)}
 .list>.seed{display:flex;align-items:center;gap:10px;background:var(--ground);padding:6px 16px;font-size:13px;font-weight:700;border-bottom:1px solid var(--line)}
 .seed:before,.seed:after{content:"";flex:1;height:3px;background:var(--gold)}
 .chips{display:grid;grid-template-columns:auto repeat(5,1fr);gap:6px;align-items:center;margin-bottom:14px}
