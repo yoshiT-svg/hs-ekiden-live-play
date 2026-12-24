@@ -141,7 +141,7 @@ function diff(d){if(!num(d))return '<span class="diff">—</span>';var r=Math.ro
  return '<span class="diff '+(r<0?'fast':r>0?'slow':'')+'">'+(r<0?'−':r>0?'+':'±')+Math.abs(r)+'秒</span>'}
 function pct(p){if(!num(p))return '—';var r=Math.round(p);if(done()<10){if(r<=0)return '1%未満';if(r>=100)return '99%以上'}return r+'%'}
 function gapStr(sec){if(sec===0)return 'トップ';sec=Math.round(sec);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;return '+'+(h>0?h+':'+('0'+m).slice(-2)+':'+('0'+s2).slice(-2):m+':'+('0'+s2).slice(-2))}
-function probs(t){return '<span class="probs">'+[['優勝','win_prob_pct'],['3位以内','top3_prob_pct'],['シード','seed_prob_pct']].map(function(x){var v=t[x[1]];
+function probs(t){return '<span class="probs">'+[['優勝','win_prob_pct'],['3位以内','top3_prob_pct'],['入賞','seed_prob_pct']].map(function(x){var v=t[x[1]];
  return '<span class="p">'+x[0]+'<b>'+pct(v)+'</b><span class="trk"><i style="width:'+(num(v)?Math.max(0,Math.min(100,v)):0)+'%"></i></span></span>'}).join('')+'</span>'}
 function li(t,inner){return '<li class="'+(t.is_ranked===false?'open':'')+'"><button class="row" data-team="'+esc(t.team_id||t.team_name)+'">'+inner+'</button></li>'}
 
