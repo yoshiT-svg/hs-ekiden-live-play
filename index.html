@@ -51,7 +51,14 @@ h2{font-size:18px;margin:0;line-height:1.4}
 .sub{grid-column:2/4;display:flex;flex-wrap:wrap;gap:0 10px;font-size:14px;color:var(--sub);margin-top:2px}
 .sub .who{flex:1 1 auto;color:var(--ink)}
 .diff{min-width:52px;text-align:right;font-weight:600}
-.fast{color:var(--fast)}.slow{color:var(--slow)}
+.fast{color:var(--fast)}
+.cmpgrp{padding:10px 0 12px;border-top:1px solid rgba(127,127,127,.25)}
+.cmpname{font-weight:700;font-size:15px;margin-bottom:6px}
+.cmprow{display:flex;gap:8px}
+.cmpcell{flex:1;background:rgba(127,127,127,.10);border-radius:8px;padding:6px 10px}
+.cmpcell span{display:block;font-size:11px;opacity:.65;margin-bottom:2px}
+.cmpcell strong{font-size:17px;font-weight:700;white-space:nowrap}
+.slow{color:var(--slow)}
 .open .row{background:var(--open)}.open .rk,.open .tm,.open .tt{color:var(--sub);font-weight:500}
 .tag{font-size:12px;font-weight:500;color:var(--sub);margin-left:8px;white-space:nowrap}
 .tag.out{color:var(--slow);font-weight:700}
@@ -505,7 +512,7 @@ function detail(){
   if(okc)cmp={team:name,groups:[['総合',[tp,ta]]],legs:lrows};
  }
  if(cmp){S.cmp=cmp;
-  h+='<h3>予測と実績の比較（前回大会）</h3>'+cmp.groups.map(function(g){return '<div class="kv"><span>'+g[0]+'</span><strong>予測 '+st2(g[1][0])+' ・ 実績 '+st2(g[1][1])+' ・ 差 '+sdif(g[1][1]-g[1][0])+'</strong></div>'}).join('')
+  h+='<h3>予測と実績の比較（前回大会）</h3>'+cmp.groups.map(function(g){var d=g[1][1]-g[1][0];return '<div class="cmpgrp"><div class="cmpname">'+g[0]+'</div><div class="cmprow"><div class="cmpcell"><span>予測</span><strong>'+st2(g[1][0])+'</strong></div><div class="cmpcell"><span>実績</span><strong>'+st2(g[1][1])+'</strong></div><div class="cmpcell"><span>差</span><strong class="'+(d<0?'fast':d>0?'slow':'')+'">'+sdif(d)+'</strong></div></div></div>'}).join('')
   +'<div class="gbtns"><button class="gbtn" id="shareCmpBtn" type="button">比較を画像で共有・投稿</button><span class="small" id="shareCmpMsg">総合と区間ごとの比較を画像にして、SNS投稿や保存ができます。</span></div>';
   setTimeout(function(){var b=document.getElementById('shareCmpBtn');if(b)b.addEventListener('click',shareCmpImage)},0);
  }else S.cmp=null;
