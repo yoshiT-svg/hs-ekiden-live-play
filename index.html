@@ -758,7 +758,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e
  window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(u),'_blank','noopener')});
 try{var QP=new URLSearchParams(location.search);
  if(['standings','projection','legs','roster'].indexOf(QP.get('tab'))>=0)S.tab=QP.get('tab');
- if(QP.get('tab')==='legs'&&/^\d+$/.test(QP.get('leg')||''))S.leg=parseInt(QP.get('leg'),10);
+ if(QP.get('tab')==='legs'&&/^\d+$/.test(QP.get('leg')||'')){S.leg=parseInt(QP.get('leg'),10);S.follow=false}
  if(QP.get('tab')==='projection'&&QP.get('view')==='graph')S.pview='graph'}catch(e){}
 load(false);
 })();
