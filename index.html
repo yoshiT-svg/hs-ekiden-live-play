@@ -463,7 +463,7 @@ function roster(){
   var feat=(a.features&&a.features[0])?esc(a.features[0]):'';
   return '<li><button class="row" data-athlete="'+esc(e.athlete_id)+'"><span class="rk">'+(idx+1)+'</span><span class="tm">'+chip(c)+esc(a.team_name||'')+'</span><span class="tt">'+esc(a.name||e.athlete_id)+'</span><span class="sub"><span class="who">'+(parts.length?esc(parts.join(' ・ ')):'PB記録なし')+'</span>'+(feat?'<span>'+feat+'</span>':'')+'</span></button></li>';
  }
- var tog='<div class="pvt" role="group" aria-label="表示方法"><button data-rview="leg" aria-pressed="'+(S.rview!=='team')+'">区間ごと</button><button data-rview="team" aria-pressed="'+(S.rview==='team')+'">大学ごと</button></div>';
+ var tog='<div class="pvt" role="group" aria-label="表示方法"><button data-rview="leg" aria-pressed="'+(S.rview!=='team')+'">区間ごと</button><button data-rview="team" aria-pressed="'+(S.rview==='team')+'">学校ごと</button></div>';
  var html=head('区間・選手一覧','出走選手と自己ベスト（PB）です。選手名を押すと特徴が見られます。')+tog;
  if(S.rview==='team'){
   var order=R.legs[0].entries.map(function(e){return e.team_id});
